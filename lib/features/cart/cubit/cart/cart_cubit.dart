@@ -16,7 +16,7 @@ class CartCubit extends Cubit<CartState> {
 
   void addProductToCart(ProductModel productModel) {
     bool isProductExistInCart = cartModel.isExist(productModel);
-    
+
     if (isProductExistInCart) {
       CartItemModel cartItemModel = cartModel.getCartItem(productModel);
       cartItemModel.increaseCount();

@@ -40,7 +40,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 30.00,
         rating: 4.9,
         imageUrl:
-        'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400',
+            'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400',
       ),
       ProductModel(
         id: '2',
@@ -49,7 +49,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 30.00,
         rating: 4.9,
         imageUrl:
-        'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
+            'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
       ),
       ProductModel(
         id: '3',
@@ -58,7 +58,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 25.00,
         rating: 4.7,
         imageUrl:
-        'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400',
+            'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400',
       ),
       ProductModel(
         id: '4',
@@ -67,7 +67,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 22.00,
         rating: 4.8,
         imageUrl:
-        'https://images.unsplash.com/photo-1587049352846-4a222e784210?w=400',
+            'https://images.unsplash.com/photo-1587049352846-4a222e784210?w=400',
       ),
       ProductModel(
         id: '5',
@@ -76,7 +76,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 28.00,
         rating: 4.6,
         imageUrl:
-        'https://images.unsplash.com/photo-1617897903655-7fbe14f1e322?w=400',
+            'https://images.unsplash.com/photo-1617897903655-7fbe14f1e322?w=400',
       ),
       ProductModel(
         id: '6',
@@ -85,7 +85,7 @@ class ProductsHomeScreenBody extends StatelessWidget {
         oldPrice: 32.00,
         rating: 4.9,
         imageUrl:
-        'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
+            'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
       ),
     ];
 
@@ -100,12 +100,9 @@ class ProductsHomeScreenBody extends StatelessWidget {
               crossAxisSpacing: crossAxisSpacing,
               mainAxisSpacing: mainAxisSpacing,
             ),
-            delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                return ProductCard(product: products[index]);
-              },
-              childCount: products.length,
-            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              return ProductCard(product: products[index]);
+            }, childCount: products.length),
           ),
         ),
       ],

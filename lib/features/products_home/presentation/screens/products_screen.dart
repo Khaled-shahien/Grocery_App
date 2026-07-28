@@ -6,8 +6,6 @@ class ProductsHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ProductsHomeScreenBody(),
-    );
+    return Scaffold(body: ProductsHomeScreenBody());
   }
 }

@@ -6,11 +6,6 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      
-      body: OnboardingScreenBody(),
-    );
+    return Scaffold(body: OnboardingScreenBody());
   }
 }
-
-

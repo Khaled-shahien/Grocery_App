@@ -31,7 +31,8 @@ class AnimatedPageIndicator extends StatelessWidget {
 
     // Responsive sizes with defaults
     final responsiveDotSize = dotSize ?? (screenWidth * 0.025).clamp(8.0, 12.0);
-    final responsiveActiveDotWidth = activeDotWidth ?? (screenWidth * 0.06).clamp(20.0, 28.0);
+    final responsiveActiveDotWidth =
+        activeDotWidth ?? (screenWidth * 0.06).clamp(20.0, 28.0);
     final responsiveSpacing = spacing ?? (screenWidth * 0.02).clamp(6.0, 10.0);
 
     return AnimatedBuilder(
@@ -59,25 +60,23 @@ class AnimatedPageIndicator extends StatelessWidget {
   }
 
   Widget _buildDot(
-      int index,
-      double currentPage,
-      double dotSize,
-      double activeDotWidth,
-      double spacing,
-      ) {
+    int index,
+    double currentPage,
+    double dotSize,
+    double activeDotWidth,
+    double spacing,
+  ) {
     // Calculate how close this dot is to being active (0.0 to 1.0)
-    final double selectedness = (1.0 - (currentPage - index).abs())
-        .clamp(0.0, 1.0);
+    final double selectedness = (1.0 - (currentPage - index).abs()).clamp(
+      0.0,
+      1.0,
+    );
 
     // Interpolate width between inactive and active sizes
     final double width = dotSize + (activeDotWidth - dotSize) * selectedness;
 
     // Interpolate color between inactive and active
-    final Color color = Color.lerp(
-      inactiveColor,
-      activeColor,
-      selectedness,
-    )!;
+    final Color color = Color.lerp(inactiveColor, activeColor, selectedness)!;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: spacing / 2),

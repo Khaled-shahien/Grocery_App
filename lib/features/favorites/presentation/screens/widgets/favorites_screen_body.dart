@@ -66,7 +66,9 @@ class _FavoritesScreenBodyState extends State<FavoritesScreenBody> {
             SizedBox(height: spacing),
             Text(
               'Please log in to view your favorites',
-              style: AppTextStyles.poppinsMedium.copyWith(fontSize: titleFontSize),
+              style: AppTextStyles.poppinsMedium.copyWith(
+                fontSize: titleFontSize,
+              ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: spacing),
@@ -113,7 +115,9 @@ class _FavoritesScreenBodyState extends State<FavoritesScreenBody> {
             SizedBox(height: spacing),
             Text(
               'Failed to load favorites',
-              style: AppTextStyles.poppinsMedium.copyWith(fontSize: titleFontSize),
+              style: AppTextStyles.poppinsMedium.copyWith(
+                fontSize: titleFontSize,
+              ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: spacing),
@@ -166,7 +170,9 @@ class _FavoritesScreenBodyState extends State<FavoritesScreenBody> {
             SizedBox(height: spacing),
             Text(
               'No favorites yet',
-              style: AppTextStyles.poppinsBold.copyWith(fontSize: titleFontSize),
+              style: AppTextStyles.poppinsBold.copyWith(
+                fontSize: titleFontSize,
+              ),
             ),
             SizedBox(height: spacing * 0.5),
             Text(

@@ -13,20 +13,20 @@ class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
   static const Color lightGray = Color(0xFFF2F2F2);
-  
+
   // ألوان الـ Snackbar
   static const Color successGreen = Color(0xFF22C55E);
   static const Color successGreenBorder = Color(0xFF86EFAC);
   static const Color successGreenBg = Color(0xFFDCFCE7);
-  
+
   static const Color infoBlue = Color(0xFF3B82F6);
   static const Color infoBlueBorder = Color(0xFF93C5FD);
   static const Color infoBlueBg = Color(0xFFDBEAFE);
-  
+
   static const Color warningYellow = Color(0xFFF59E0B);
   static const Color warningYellowBorder = Color(0xFFFCD34D);
   static const Color warningYellowBg = Color(0xFFFEF3C7);
-  
+
   static const Color errorRed = Color(0xFFEF4444);
   static const Color errorRedBorder = Color(0xFFFCA5A5);
   static const Color errorRedBg = Color(0xFFFEE2E2);

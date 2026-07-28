@@ -1,20 +1,20 @@
 import 'package:grocery_app/features/categories/data/models/product_model.dart';
 
-class CartItemModel{
+class CartItemModel {
   final ProductModel productModel;
   int quantity;
 
   CartItemModel({required this.productModel, required this.quantity});
 
-  num calcTotalPrice(){
+  num calcTotalPrice() {
     return productModel.price * quantity;
   }
 
-  increaseCount(){
+  increaseCount() {
     quantity++;
   }
 
-  decreaseCount(){
+  decreaseCount() {
     if (quantity > 1) {
       quantity--;
     }

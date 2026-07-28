@@ -6,7 +6,8 @@ import 'package:grocery_app/core/navigation/app_router.dart';
 import 'package:grocery_app/core/theme/app_colors.dart';
 
 import '../../../../../core/constants/constants.dart';
-import '../../../../../core/services/shared_preferences_singleton.dart' show AppPrefs;
+import '../../../../../core/services/shared_preferences_singleton.dart'
+    show AppPrefs;
 
 class SplashScreenBody extends StatefulWidget {
   const SplashScreenBody({super.key});
@@ -20,22 +21,19 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
   void initState() {
     super.initState();
     bool onBoardingViewSeen = AppPrefs.getBool(kOnBoardingViewSeen);
-    Future.delayed(
-      Duration(seconds: 3),
-          () {
-        if (!mounted) return;
-        if(onBoardingViewSeen){
-          bool isLoggIn = FirebaseAuth.instance.currentUser != null;
-          if(isLoggIn){
-            context.go(AppRoutes.layout);
-          }else{
-            context.go(AppRoutes.login);
-          }
-        }else{
-          context.go(AppRoutes.onboarding);
+    Future.delayed(Duration(seconds: 3), () {
+      if (!mounted) return;
+      if (onBoardingViewSeen) {
+        bool isLoggIn = FirebaseAuth.instance.currentUser != null;
+        if (isLoggIn) {
+          context.go(AppRoutes.layout);
+        } else {
+          context.go(AppRoutes.login);
         }
-      },
-    );
+      } else {
+        context.go(AppRoutes.onboarding);
+      }
+    });
   }
 
   @override

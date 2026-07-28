@@ -12,9 +12,15 @@ class SignInCubit extends Cubit<SignInState> {
 
   final AuthRepo authRepo = AuthRepoImpl();
 
-  Future<void> signInWithEmailPassword({required String email, required String password}) async {
+  Future<void> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
     emit(SignInLoading());
-    var result = await authRepo.signInWithEmailPassword(email: email, password: password);
+    var result = await authRepo.signInWithEmailPassword(
+      email: email,
+      password: password,
+    );
     result.fold(
       (failure) => emit(SignInFailure(errMessage: failure.errMessage)),
       (userEntity) => emit(SignInSuccess(userEntity: userEntity)),

@@ -35,7 +35,9 @@ class GroceryApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => CartCubit()),
         BlocProvider(create: (context) => ProductsCubit(apiService)),
-        BlocProvider(create: (context) => HomeCubit(homeApiService)..fetchHomeData()),
+        BlocProvider(
+          create: (context) => HomeCubit(homeApiService)..fetchHomeData(),
+        ),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
@@ -66,6 +68,3 @@ class GroceryApp extends StatelessWidget {
     );
   }
 }
-
-
-

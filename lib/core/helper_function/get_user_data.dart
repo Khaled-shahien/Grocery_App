@@ -5,8 +5,8 @@ import 'package:grocery_app/features/auth/domain/entities/user_entity.dart';
 import '../constants/constants.dart';
 import '../services/shared_preferences_singleton.dart';
 
-UserEntity getUser(){
+UserEntity getUser() {
   var jsonString = AppPrefs.getString(kUserData);
-  var userEntity =  UserModel.fromJson(jsonDecode(jsonString)).toEntity();
+  var userEntity = UserModel.fromJson(jsonDecode(jsonString)).toEntity();
   return userEntity;
 }
