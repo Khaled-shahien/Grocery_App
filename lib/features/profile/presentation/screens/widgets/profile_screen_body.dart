@@ -293,7 +293,10 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> {
     final padding = screenWidth * 0.04;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding * 0.75),
+      padding: EdgeInsets.symmetric(
+        horizontal: padding,
+        vertical: padding * 0.75,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -468,7 +471,9 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> {
           ),
           content: Text(
             'Are you sure you want to log out?',
-            style: AppTextStyles.poppinsRegular.copyWith(fontSize: contentFontSize),
+            style: AppTextStyles.poppinsRegular.copyWith(
+              fontSize: contentFontSize,
+            ),
           ),
           actions: [
             TextButton(

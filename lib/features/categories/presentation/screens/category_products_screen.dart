@@ -57,12 +57,18 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: Colors.black, size: iconSize),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: Colors.black,
+            size: iconSize,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           widget.categoryName.toUpperCase(),
-          style: AppTextStyles.poppinsSemiBold.copyWith(fontSize: titleFontSize),
+          style: AppTextStyles.poppinsSemiBold.copyWith(
+            fontSize: titleFontSize,
+          ),
         ),
         centerTitle: true,
       ),
@@ -83,7 +89,11 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.error_outline, size: errorIconSize, color: Colors.red),
+                    Icon(
+                      Icons.error_outline,
+                      size: errorIconSize,
+                      color: Colors.red,
+                    ),
                     SizedBox(height: screenWidth * 0.04),
                     Text(
                       'Error: ${state.errMessage}',

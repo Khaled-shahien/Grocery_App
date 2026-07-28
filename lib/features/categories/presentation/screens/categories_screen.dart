@@ -15,7 +15,9 @@ class CategoriesScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: Text(
           "CATEGORIES",
-          style: AppTextStyles.poppinsSemiBold.copyWith(fontSize: titleFontSize),
+          style: AppTextStyles.poppinsSemiBold.copyWith(
+            fontSize: titleFontSize,
+          ),
         ),
         centerTitle: true,
       ),

@@ -28,7 +28,7 @@ class ProductModel {
 
 @JsonSerializable()
 class CategoriesModel {
-  //data =map 
+  //data =map
   final Map<String, List<ProductModel>> categories;
 
   CategoriesModel({required this.categories});

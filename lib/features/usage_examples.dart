@@ -686,8 +686,6 @@
 //   }
 // }
 
-
-
 // import 'package:flutter/material.dart';
 // import 'package:grocery_app/core/widgets/custom_loading_dialog.dart';
 // import 'package:grocery_app/core/widgets/custom_snackbar.dart';

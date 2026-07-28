@@ -6,10 +6,6 @@ class LayoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: LayoutScreenBody(),
-    );
+    return Scaffold(body: LayoutScreenBody());
   }
 }
-
-

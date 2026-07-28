@@ -42,7 +42,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 35.99,
         rating: 4.8,
         imageUrl:
-        'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400',
+            'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400',
       ),
       ProductModel(
         id: '2',
@@ -51,7 +51,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 25.00,
         rating: 4.6,
         imageUrl:
-        'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400',
+            'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400',
       ),
       ProductModel(
         id: '3',
@@ -60,7 +60,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 30.00,
         rating: 4.9,
         imageUrl:
-        'https://images.unsplash.com/photo-1587049352846-4a222e784210?w=400',
+            'https://images.unsplash.com/photo-1587049352846-4a222e784210?w=400',
       ),
       ProductModel(
         id: '4',
@@ -69,7 +69,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 28.50,
         rating: 4.7,
         imageUrl:
-        'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
+            'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400',
       ),
       ProductModel(
         id: '5',
@@ -78,7 +78,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 22.25,
         rating: 4.5,
         imageUrl:
-        'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400',
+            'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400',
       ),
       ProductModel(
         id: '6',
@@ -87,7 +87,7 @@ class TrendingDetailsBody extends StatelessWidget {
         oldPrice: 12.50,
         rating: 4.4,
         imageUrl:
-        'https://images.unsplash.com/photo-1588110190687-1c1d6d65e1a6?w=400',
+            'https://images.unsplash.com/photo-1588110190687-1c1d6d65e1a6?w=400',
       ),
     ];
 

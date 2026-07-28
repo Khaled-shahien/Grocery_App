@@ -1,7 +1,1 @@
-enum SnackBarType {
-  success,
-  info,
-  warning,
-  error,
-  cart,
-}
+enum SnackBarType { success, info, warning, error, cart }
