@@ -88,13 +88,10 @@ class RemoteConfigAppStatusRepository implements AppStatusRepository {
       try {
         await load();
         if (!controller.isClosed) controller.add(current);
-      } on Object catch (error, stackTrace) {
-        // Offline or throttled: keep the last activated values.
-        await _crashReporter.recordError(
-          error,
-          stackTrace,
-          reason: 'remote config fetch',
-        );
+      } on Object catch (error) {
+        // Offline or throttled: keep the last activated values. Expected
+        // often (no network), so it is not reported as an error.
+        if (kDebugMode) debugPrint('Remote Config fetch skipped: $error');
       }
     }
 
