@@ -6,7 +6,7 @@ Branch `production-readiness`. Commit hashes refer to this branch. Phases 3 and 
 
 ## Phase 1: Discovery and audit
 
-**Summary:** read the whole repository, checked the brief's assumptions (two were wrong: there was **no CI at all**, and the **cart was never stored in Firestore**), called the live demo APIs, and produced `docs/AUDIT.md` with a prioritized issue table (3 Critical, 10 High) and a phased plan.
+**Summary:** read the whole repository, checked the brief's assumptions (one was wrong: the **cart was never stored in Firestore**), called the live demo APIs, and produced `docs/AUDIT.md` with a prioritized issue table (3 Critical, 10 High) and a phased plan.
 
 **Commits:** `109e93f` docs: audit, decisions log, progress tracker.
 
@@ -125,7 +125,7 @@ Network and Firestore cost:
 ## Phase 6: Testing and CI/CD
 
 **Summary**
-- **138 Flutter tests**: unit (money, validators, config, failure mapping, interceptors, redirect policy, DTOs, search), cubit (`bloc_test`), repository (fake_cloud_firestore, firebase_auth_mocks, mocktail), widget (auth forms, cart incl. RTL and 200% text) and **12 goldens** (light/dark × LTR/RTL).
+- **145 Flutter tests**: unit (money, validators, config, failure mapping, interceptors, redirect policy, DTOs, search), cubit (`bloc_test`), repository (fake_cloud_firestore, firebase_auth_mocks, mocktail), widget (auth forms, cart incl. RTL and 200% text) and **12 goldens** (light/dark × LTR/RTL).
 - **19 Firestore rules tests** on the emulator.
 - **Integration test** (`integration_test/app_flow_test.dart`): sign up → home → add to cart → favorite → cart → favorites → profile → sign out, on an Android emulator against the Firebase emulators.
 - GitHub Actions: format, generated-code drift, analyze (fatal on infos), tests with a coverage gate, rules tests, obfuscated AAB and iOS no-codesign builds; a separate e2e workflow.

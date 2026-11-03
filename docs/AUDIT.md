@@ -13,7 +13,7 @@
 | Firestore holds favorites, cart and profile | **Partly false** | Profile (`users/{uid}`) and favorites (`favorites/{uid}/userFavorites/{productId}`) are in Firestore. **The cart is in memory only**, and it is shared across users. |
 | Feature-first structure, `auth` layered, the rest Cubit-first | True | Also present: `splash`, empty stub files (`favorites/cubit/cubit.dart`, `layout/presentation/cubit/cubit.dart`, `profile/cubit/cubit.dart`, `profile/data/models/model.dart`, `splash_cubit.dart`, `products_home/cubit/cubit.dart`, `cart/cubit/cart_states.dart`). |
 | No tests | True | There is no `test/` directory. |
-| CI runs `dart format` + `flutter analyze` | **False** | There is **no `.github/` directory**, so no CI exists. |
+| CI runs `dart format` + `flutter analyze` | True on `origin/main` | *Correction:* the audit first said "no CI" because the local `main` was stale. `origin/main` (4f19d23) has `flutter-quality.yml` (format + analyze, no tests, no builds). It is superseded by `ci.yml` and merged in `a166f26`. |
 | Hardcoded API base URL | True, and there are **two** | `https://67eeeff6c11d5ff4bf7b5aeb.mockapi.io/` (products) and `https://6903cbebd0f10a340b25af97.mockapi.io/` (home), both in Retrofit annotations. |
 | Stray root files | True | `a.scss` (an ASCII diagram in Arabic comments), `data.json` (a copy of the products payload), `main.excalidraw` (an empty canvas), `.jules/` (three agent notes), `et --hard c32afc8` (captured `git reflog` output). None of them is referenced from code or build files. |
 | No checkout/payment; demo API | True | "PLACE ORDER" is an empty `onPressed`. |
@@ -191,7 +191,7 @@ Line numbers refer to the audited commit.
 - All five stray items were confirmed unreferenced by searching the code, build files and docs. Remove them.
 - `.gitignore` is missing: `.env*`, `*.keystore`/`*.jks` at the root, `key.properties` at the root, `coverage/`, `firebase-debug.log`, `*-debug.log`, `node_modules/`, `/config/*.local.json`, `.flutter-plugins`.
 - Platform folders `linux/`, `macos/`, `windows/` and `web/` aren't targets (the market is Android and iOS). Remove them to cut plugin maintenance and stale Firebase registrations; they can be recreated with `flutter create --platforms=...` (D-07).
-- **There is no CI.**
+- CI on `origin/main` only checks format and analyze: no tests, no builds, no rules tests (see the correction in section 0).
 
 ## 1.8 Prioritized issue table
 
@@ -210,7 +210,7 @@ Line numbers refer to the audited commit.
 | S3 | Security | High | `dio_factory.dart:16` | Full HTTP logging in release | Data in device logs | Debug-only logging, headers excluded | S |
 | S6 | Release | High | `android/app/build.gradle.kts` | Debug signing, `com.example` ID | Play rejects the upload | `key.properties` signing config; flavors; final ID is a human decision | S |
 | R-01 | Release | High | n/a | No in-app account deletion | Store rejection | Delete-account flow (re-auth, data purge) | M |
-| T-01 | Quality | High | n/a | No tests, no CI | Regressions ship | Unit/widget/golden/integration tests + GitHub Actions | L |
+| T-01 | Quality | High | n/a | No tests; CI is format + analyze only | Regressions ship | Unit/widget/golden/integration tests + GitHub Actions | L |
 | L10N | UX | High | all screens | No l10n/RTL for an Arabic-first market | Unusable for the main audience | gen-l10n ARB en/ar, directional layout | L |
 | M-01 | Cart | Medium | `cart_item.dart:103,124`, `cart_model.dart:24` | Mutable model, unbounded quantity | Glitches | Immutable entities, 1-99 bound | S |
 | M-02 | Favorites | Medium | `favorites_screen_body.dart:25,337` | Stream in build; unawaited catch | Listener churn; silent failures | Cubit-driven screen | S |

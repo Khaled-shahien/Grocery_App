@@ -139,3 +139,7 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 
 ## D-26: The feature rewrite landed as one commit
 - **Why:** the legacy features were coupled through global mutable cubits and shared models (e.g. the cart model inside `categories`). Splitting per feature would have needed throwaway adapters for every step to keep each commit compiling. The infrastructure work before it (deps, toolchain, rules, config, network, App Check) and the follow-ups (tests, performance, fonts, compliance) are separate, focused commits.
+
+## D-27: Merging `origin/main` (4f19d23) and retiring `flutter-quality.yml`
+- **Decision:** merged (not rebased) so history is preserved. Legacy files that `origin/main` only reformatted stay deleted (they were replaced). README kept from this branch. `flutter-quality.yml` (format + analyze) removed because `ci.yml` runs the same checks plus tests, coverage, rules tests and builds. Its practice of pinning actions by SHA was adopted in `ci.yml`/`integration.yml`.
+- **Why:** two workflows running the same checks would double CI minutes and give conflicting signals.
