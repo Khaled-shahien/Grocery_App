@@ -1,0 +1,12 @@
+# dart run flutter_native_splash:create
+# Native splash shown while the engine starts (replaces the old 3 s
+# in-app splash delay). Android 12+ uses the system splash API.
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#121212"
+  image: assets/branding/splash.png
+  android_12:
+    color: "#FFFFFF"
+    color_dark: "#121212"
+    image: assets/branding/splash.png
+  web: false
