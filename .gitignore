@@ -45,7 +45,10 @@ app.*.map.json
 /android/app/release
 
 # Leftovers of removed platform folders (see docs/DECISIONS.md D-07)
-/macos/Flutter/ephemeral/
+/macos/
+/linux/
+/windows/
+/web/
 
 # Secrets & signing - never commit
 .env
