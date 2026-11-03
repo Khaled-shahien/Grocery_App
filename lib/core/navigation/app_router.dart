@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_app/core/api/api_service.dart';
-import 'package:grocery_app/core/api/dio_factory.dart';
+
 import 'package:grocery_app/features/auth/presentation/screens/congratulations.dart';
 import 'package:grocery_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:grocery_app/features/auth/presentation/screens/sign_up_screen.dart';
@@ -17,7 +17,8 @@ import 'package:grocery_app/features/splash/presentation/screens/splash_screen.d
 import 'package:grocery_app/features/trending_deals/presentation/screens/trending_deals_screen.dart';
 
 class AppRouter {
-  static final apiService = ApiService(DioFactory.create());
+  // Assigned during bootstrap; replaced by DI in the architecture phase.
+  static late ApiService apiService;
 
   static final router = GoRouter(
     initialLocation: AppRoutes.splash,

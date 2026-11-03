@@ -1,36 +1,47 @@
-import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_app/core/api/api_service.dart';
-import 'package:grocery_app/core/api/dio_factory.dart';
+import 'package:grocery_app/core/config/app_config.dart';
+import 'package:grocery_app/core/config/firebase/firebase_options_for_flavor.dart';
 import 'package:grocery_app/core/navigation/app_router.dart';
+import 'package:grocery_app/core/network/dio_client_factory.dart';
 import 'package:grocery_app/core/services/shared_preferences_singleton.dart';
 import 'package:grocery_app/core/widgets/custom_snackbar.dart';
 import 'package:grocery_app/features/cart/cubit/cart/cart_cubit.dart';
 import 'package:grocery_app/features/categories/cubit/products_cubit.dart';
 import 'package:grocery_app/features/home/api_home/api_home.dart';
 import 'package:grocery_app/features/home/cubit/home_cubit.dart';
-import 'firebase_options.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
+  final config = AppConfig.fromEnvironment();
+  await Firebase.initializeApp(options: firebaseOptionsFor(config.flavor));
   await AppPrefs.init();
 
-  runApp(const GroceryApp());
+  final apiService = ApiService(
+    DioClientFactory.create(baseUrl: config.productsApiBaseUrl),
+  );
+  AppRouter.apiService = apiService;
+  final homeApiService = HomeApiService(
+    DioClientFactory.create(baseUrl: config.homeApiBaseUrl),
+  );
+
+  runApp(GroceryApp(apiService: apiService, homeApiService: homeApiService));
 }
 
 class GroceryApp extends StatelessWidget {
-  const GroceryApp({super.key});
+  const GroceryApp({
+    required this.apiService,
+    required this.homeApiService,
+    super.key,
+  });
+
+  final ApiService apiService;
+  final HomeApiService homeApiService;
 
   @override
   Widget build(BuildContext context) {
-    final Dio dio = Dio();
-    final ApiService apiService = ApiService(dio);
-    final HomeApiService homeApiService = HomeApiService(DioFactory.create());
-
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => CartCubit()),

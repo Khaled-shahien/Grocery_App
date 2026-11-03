@@ -5,7 +5,7 @@ import 'package:grocery_app/features/home/api_home/models/trending_deals_respons
 
 part 'api_home.g.dart';
 
-@RestApi(baseUrl: "https://6903cbebd0f10a340b25af97.mockapi.io/")
+@RestApi()
 abstract class HomeApiService {
   factory HomeApiService(Dio dio, {String baseUrl}) = _HomeApiService;
 
