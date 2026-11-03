@@ -57,7 +57,14 @@ abstract class LoadCubit<T> extends Cubit<LoadState<T>> {
         isRefreshing: previous != null,
       ),
     );
-    final result = await fetch(forceRefresh: forceRefresh);
+    Result<T> result;
+    try {
+      result = await fetch(forceRefresh: forceRefresh);
+    } on Object {
+      // Repositories return Results, but never leave the UI stuck in
+      // `loading` if one throws anyway.
+      result = Err(const UnknownFailure());
+    }
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => LoadState(

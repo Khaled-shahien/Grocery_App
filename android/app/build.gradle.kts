@@ -96,18 +96,18 @@ android {
     }
 }
 
-// Never produce a debug-signed production artifact.
-tasks.matching { it.name in setOf("bundleProdRelease", "assembleProdRelease") }
-    .configureEach {
-        doFirst {
-            if (!hasReleaseKeystore) {
-                throw GradleException(
-                    "Prod release builds require android/key.properties with an upload " +
-                        "keystore. See docs/HUMAN_ACTIONS.md (Android signing).",
-                )
-            }
-        }
+// Never produce a debug-signed production artifact. Checked when the task
+// graph is ready, i.e. before any task runs, for every prod-release task
+// (bundle, assemble, package, sign, install).
+gradle.taskGraph.whenReady {
+    val buildsProdRelease = allTasks.any { it.name.contains("ProdRelease") }
+    if (buildsProdRelease && !hasReleaseKeystore) {
+        throw GradleException(
+            "Prod release builds require android/key.properties with an upload " +
+                "keystore. See docs/HUMAN_ACTIONS.md (Android signing).",
+        )
     }
+}
 
 kotlin {
     compilerOptions {

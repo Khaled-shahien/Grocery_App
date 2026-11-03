@@ -132,5 +132,8 @@ void addToCartWithFeedback(BuildContext context, Product product) {
       );
     case AddToCartOutcome.signedOut:
       context.go(AppRoutes.login);
+    case AddToCartOutcome.notReady:
+      // The cart loads within moments of sign-in; ignore the early tap.
+      break;
   }
 }

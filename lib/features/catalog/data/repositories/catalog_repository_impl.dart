@@ -45,13 +45,14 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }
 
   Future<Result<Catalog>> _fetch() async {
-    final result = await _failureMapper.guard(
-      _api.getCatalog,
-      reason: 'catalog fetch',
-    );
+    // Conversion runs inside guard too, so an unexpected payload becomes a
+    // Failure instead of an exception escaping to the cubit.
+    final result = await _failureMapper.guard(() async {
+      final response = await _api.getCatalog();
+      return response.isEmpty ? null : response.first.toEntity();
+    }, reason: 'catalog fetch');
     switch (result) {
-      case Success(:final value) when value.isNotEmpty:
-        final catalog = value.first.toEntity();
+      case Success(value: final catalog?):
         _cached = catalog;
         _cachedAt = _clock();
         return Success(catalog);

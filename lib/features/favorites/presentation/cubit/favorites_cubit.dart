@@ -161,9 +161,12 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   void _write(Future<Result<void>> write) {
+    // Results for a previous account (sign-out or switch while the write
+    // was queued) must not surface in the next session.
+    final uid = _uid;
     unawaited(
       write.then((result) {
-        if (result case Err(:final failure) when !isClosed) {
+        if (result case Err(:final failure) when !isClosed && _uid == uid) {
           emit(state.withSyncFailure(failure));
         }
       }),

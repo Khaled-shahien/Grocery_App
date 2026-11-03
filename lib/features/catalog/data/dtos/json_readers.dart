@@ -14,7 +14,11 @@ abstract final class JsonReaders {
 
   static num? number(Object? value) {
     if (value is num) return value.isFinite ? value : null;
-    if (value is String) return num.tryParse(value.trim());
+    if (value is String) {
+      final parsed = num.tryParse(value.trim());
+      // "NaN", "Infinity" and "1e400" parse to non-finite values.
+      return parsed != null && parsed.isFinite ? parsed : null;
+    }
     return null;
   }
 

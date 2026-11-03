@@ -38,6 +38,13 @@ class ProductDto extends Equatable {
   final String imageUrl;
   final String? unit;
 
+  // Same bounds as firestore.rules, so anything parsed here can also be
+  // saved to the cart and favorites.
+  static const maxPrice = 1000000;
+  static const maxIdLength = 128;
+  static const maxNameLength = 200;
+  static const maxUnitLength = 20;
+
   /// Returns null when a required field is missing or invalid.
   static ProductDto? tryParse(Map<String, Object?> json) {
     final id = JsonReaders.string(json['id']);
@@ -45,20 +52,26 @@ class ProductDto extends Equatable {
     final price = JsonReaders.number(json['price']);
     final imageUrl = JsonReaders.httpsUrl(json['imageUrl']);
     if (id == null || name == null || imageUrl == null) return null;
-    if (price == null || price < 0) return null;
+    if (id.length > maxIdLength || name.length > maxNameLength) return null;
+    if (price == null || !_isValidPrice(price)) return null;
     final rating = JsonReaders.number(json['rating']);
     final oldPrice = JsonReaders.number(json['oldPrice']);
+    final nameEn = JsonReaders.string(json['nameEn']);
+    final unit = JsonReaders.string(json['unit']);
     return ProductDto(
       id: id,
       name: name,
-      nameEn: JsonReaders.string(json['nameEn']),
+      nameEn: nameEn != null && nameEn.length <= maxNameLength ? nameEn : null,
       price: price,
-      oldPrice: oldPrice != null && oldPrice >= 0 ? oldPrice : null,
+      oldPrice: oldPrice != null && _isValidPrice(oldPrice) ? oldPrice : null,
       rating: rating != null && rating >= 0 && rating <= 5 ? rating : null,
       imageUrl: imageUrl,
-      unit: JsonReaders.string(json['unit']),
+      unit: unit != null && unit.length <= maxUnitLength ? unit : null,
     );
   }
+
+  static bool _isValidPrice(num value) =>
+      value.isFinite && value >= 0 && value <= maxPrice;
 
   Product toEntity({String? categoryId}) => Product(
     id: id,

@@ -82,7 +82,10 @@ class SessionCubit extends Cubit<SessionState> {
           profile: sameUser ? state.profile : null,
         ),
       );
-      if (!sameUser) _watchProfile(user.uid);
+      if (!sameUser) {
+        _profileRetries = 0;
+        _watchProfile(user.uid);
+      }
     }
     if (user?.uid != previousUid) {
       unawaited(_crashReporter.setUserId(user?.uid));
@@ -92,25 +95,44 @@ class SessionCubit extends Cubit<SessionState> {
 
   void _watchProfile(String uid) {
     unawaited(_profileSubscription?.cancel());
-    _profileSubscription = _profiles.watchProfile(uid).listen(
-      (profile) {
-        final user = state.user;
-        if (user != null && user.uid == uid) {
-          emit(SessionState.authenticated(user, profile: profile));
-        }
-      },
-      // Permission errors happen briefly during sign-out; the profile
-      // simply stays empty and the UI falls back to the email.
-      onError: (Object _) {},
-    );
+    _profileSubscription = _profiles
+        .watchProfile(uid)
+        .listen(
+          (profile) {
+            _profileRetries = 0;
+            final user = state.user;
+            if (user != null && user.uid == uid) {
+              emit(SessionState.authenticated(user, profile: profile));
+            }
+          },
+          // Firestore ends a snapshot stream after an error (e.g. a brief
+          // permission error while auth propagates). Retry with backoff while
+          // the same user is still signed in; meanwhile the UI falls back to
+          // the email.
+          onError: (Object _) {
+            final delay = Duration(seconds: 2 << _profileRetries.clamp(0, 4));
+            _profileRetries++;
+            _profileRetryTimer?.cancel();
+            _profileRetryTimer = Timer(delay, () {
+              if (!isClosed && state.uid == uid) _watchProfile(uid);
+            });
+          },
+          onDone: () {},
+        );
   }
+
+  int _profileRetries = 0;
+  Timer? _profileRetryTimer;
 
   Future<Result<void>> signOut() => _auth.signOut();
 
   /// Refreshes `emailVerified` after the user taps the link in the email.
   Future<Result<AppUser>> refreshUser() async {
     final result = await _auth.reloadUser();
-    if (result case Success(:final value)) {
+    // Skip if the cubit closed or the user signed out / switched meanwhile.
+    if (result case Success(
+      :final value,
+    ) when !isClosed && state.uid == value.uid) {
       emit(SessionState.authenticated(value, profile: state.profile));
     }
     return result;
@@ -118,6 +140,7 @@ class SessionCubit extends Cubit<SessionState> {
 
   @override
   Future<void> close() async {
+    _profileRetryTimer?.cancel();
     await _userSubscription.cancel();
     await _profileSubscription?.cancel();
     return super.close();

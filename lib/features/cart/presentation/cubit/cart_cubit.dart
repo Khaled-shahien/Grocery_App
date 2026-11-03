@@ -60,7 +60,9 @@ class CartState extends Equatable {
   ];
 }
 
-enum AddToCartOutcome { added, limitReached, signedOut }
+/// `notReady`: the cart is still loading; adding now could overwrite the
+/// stored quantity with a stale one.
+enum AddToCartOutcome { added, limitReached, signedOut, notReady }
 
 /// The signed-in user's cart, synced with Firestore.
 ///
@@ -122,6 +124,7 @@ class CartCubit extends Cubit<CartState> {
   AddToCartOutcome add(Product product) {
     final uid = _uid;
     if (uid == null) return AddToCartOutcome.signedOut;
+    if (state.status != CartStatus.ready) return AddToCartOutcome.notReady;
     final quantity = state.cart.quantityOf(product.id);
     if (quantity >= CartItem.maxQuantity) return AddToCartOutcome.limitReached;
 
@@ -188,9 +191,12 @@ class CartCubit extends Cubit<CartState> {
   /// Writes are not awaited by the UI: offline, Firestore queues them and
   /// the future only completes once the server acknowledges.
   void _write(Future<Result<void>> write) {
+    // Results for a previous account (sign-out or switch while the write
+    // was queued) must not surface in the next session.
+    final uid = _uid;
     unawaited(
       write.then((result) {
-        if (result case Err(:final failure) when !isClosed) {
+        if (result case Err(:final failure) when !isClosed && _uid == uid) {
           emit(state.withSyncFailure(failure));
         }
       }),

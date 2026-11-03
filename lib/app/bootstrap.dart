@@ -45,6 +45,16 @@ Future<void> bootstrap() async {
     return;
   }
 
+  // A real check, not an assert (asserts are stripped from release builds).
+  if (_useEmulator && config.isProd) {
+    runApp(
+      const _ConfigErrorApp(
+        message: 'USE_FIREBASE_EMULATOR must never be enabled in prod builds.',
+      ),
+    );
+    return;
+  }
+
   final options = firebaseOptionsFor(config.flavor);
   // Emulator runs use a "demo-" project id, so no request can ever reach a
   // real Firebase project.
@@ -67,7 +77,6 @@ Future<void> bootstrap() async {
   final auth = FirebaseAuth.instance;
   final firestore = FirebaseFirestore.instance;
   if (_useEmulator) {
-    assert(!config.isProd, 'Emulators must never be used in prod builds');
     await auth.useAuthEmulator(_emulatorHost, 9099);
     firestore.useFirestoreEmulator(_emulatorHost, 8080);
   }
