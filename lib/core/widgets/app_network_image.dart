@@ -22,6 +22,11 @@ class AppNetworkImage extends StatelessWidget {
   /// Null marks the image as decorative (excluded from semantics).
   final String? semanticLabel;
 
+  /// Replaces the network image in widget and golden tests, where the disk
+  /// cache plugins are not available.
+  @visibleForTesting
+  static Widget Function(String url)? debugImageBuilder;
+
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -31,24 +36,28 @@ class AppNetworkImage extends StatelessWidget {
             ? constraints.maxWidth
             : 300.0;
         final cacheWidth = (logicalWidth * dpr).round().clamp(64, 1200);
-        final image = CachedNetworkImage(
-          imageUrl: url,
-          fit: fit,
-          width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-          height: constraints.hasBoundedHeight ? constraints.maxHeight : null,
-          memCacheWidth: cacheWidth,
-          fadeInDuration: const Duration(milliseconds: 150),
-          placeholder: (_, _) => const SkeletonBox(radius: 0),
-          errorWidget: (context, _, _) => ColoredBox(
-            color: context.colorScheme.surfaceContainerHighest,
-            child: Center(
-              child: Icon(
-                Icons.image_not_supported_outlined,
-                color: context.colorScheme.onSurfaceVariant,
+        final image =
+            debugImageBuilder?.call(url) ??
+            CachedNetworkImage(
+              imageUrl: url,
+              fit: fit,
+              width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
+              height: constraints.hasBoundedHeight
+                  ? constraints.maxHeight
+                  : null,
+              memCacheWidth: cacheWidth,
+              fadeInDuration: const Duration(milliseconds: 150),
+              placeholder: (_, _) => const SkeletonBox(radius: 0),
+              errorWidget: (context, _, _) => ColoredBox(
+                color: context.colorScheme.surfaceContainerHighest,
+                child: Center(
+                  child: Icon(
+                    Icons.image_not_supported_outlined,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
+            );
         return semanticLabel == null
             ? ExcludeSemantics(child: image)
             : Semantics(image: true, label: semanticLabel, child: image);

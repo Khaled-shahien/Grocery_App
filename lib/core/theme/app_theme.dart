@@ -23,9 +23,10 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      // Poppins has no Arabic glyphs; Flutter falls back to the platform
-      // Arabic font (Noto Sans Arabic / SF Arabic) automatically.
+      // Poppins has no Arabic glyphs; Tajawal renders Arabic consistently
+      // on every device (instead of whatever the OS falls back to).
       fontFamily: _fontFamily,
+      fontFamilyFallback: const ['Tajawal'],
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
@@ -82,6 +83,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: radius),
           textStyle: const TextStyle(
             fontFamily: _fontFamily,
+            fontFamilyFallback: ['Tajawal'],
             fontWeight: FontWeight.w600,
             fontSize: 16,
           ),
