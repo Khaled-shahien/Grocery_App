@@ -136,6 +136,11 @@ describe('users/{uid}', () => {
     await assertFails(updateDoc(ref, { fName: 'NoTimestamp' }));
   });
 
+  it('still accepts profile creation from v1.0.0 clients (no createdAt)', async () => {
+    const { createdAt, ...legacyProfile } = profile();
+    await assertSucceeds(setDoc(doc(aliceDb(), `users/${ALICE}`), legacyProfile));
+  });
+
   it('accepts updates to legacy profiles that have no createdAt', async () => {
     await seed(`users/${ALICE}`, { uId: ALICE, fName: 'A', lName: 'S', email: ALICE_EMAIL });
     const ref = doc(aliceDb(), `users/${ALICE}`);
@@ -176,6 +181,11 @@ describe('favorites/{uid}/userFavorites/{productId}', () => {
     await assertFails(setDoc(ref, favorite({ imageUrl: 'javascript:alert(1)' })));
     await assertFails(setDoc(ref, favorite({ admin: true })));
     await assertFails(setDoc(ref, favorite({ addedAt: Timestamp.fromMillis(0) })));
+  });
+
+  it('still accepts favorites written by v1.0.0 clients (no addedAt)', async () => {
+    const { addedAt, ...legacyFavorite } = favorite();
+    await assertSucceeds(setDoc(doc(aliceDb(), path), legacyFavorite));
   });
 
   it('accepts the optional nameEn and unit fields', async () => {

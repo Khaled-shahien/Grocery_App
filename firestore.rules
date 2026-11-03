@@ -63,7 +63,8 @@ service cloud.firestore {
       allow create: if isOwner(uid)
           && isValidProfile(uid)
           && data().email == request.auth.token.email
-          && data().createdAt == request.time
+          // Optional so v1.0.0 clients (which don't send it) keep working.
+          && (!('createdAt' in data()) || data().createdAt == request.time)
           && !('updatedAt' in data());
 
       allow update: if isOwner(uid)
@@ -89,7 +90,8 @@ service cloud.firestore {
           && (!('oldPrice' in data()) || isNonNegativeNumber(data().oldPrice, 1000000))
           && (!('rating' in data()) || isNonNegativeNumber(data().rating, 5))
           && isHttpsUrl(data().imageUrl)
-          && data().addedAt == request.time;
+          // Optional so v1.0.0 clients (which don't send it) keep working.
+          && (!('addedAt' in data()) || data().addedAt == request.time);
     }
 
     match /favorites/{uid}/userFavorites/{productId} {
