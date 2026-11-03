@@ -17,7 +17,7 @@ import 'package:grocery_app/core/config/firebase/firebase_options_for_flavor.dar
 import 'package:grocery_app/core/observability/firebase_observability.dart';
 import 'package:grocery_app/core/security/app_check.dart';
 import 'package:grocery_app/core/storage/app_preferences.dart';
-import 'package:grocery_app/features/app_status/domain/app_status_config.dart';
+import 'package:grocery_app/features/app_status/data/remote_config_app_status_repository.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Integration tests run against the Firebase Emulator Suite
@@ -72,12 +72,21 @@ Future<void> bootstrap() async {
     firestore.useFirestoreEmulator(_emulatorHost, 8080);
   }
 
-  final (preferences, packageInfo, _) = await (
+  final crashReporter = FirebaseCrashReporter(crashlytics);
+  final appStatusRepository = RemoteConfigAppStatusRepository(
+    remoteConfig: FirebaseRemoteConfig.instance,
+    crashReporter: crashReporter,
+    isProd: config.isProd,
+  );
+
+  // Independent platform work runs concurrently; none of it hits the network.
+  final (preferences, packageInfo, _, _) = await (
     AppPreferences.create(),
     PackageInfo.fromPlatform(),
     _useEmulator
         ? Future<void>.value()
         : activateAppCheck(FirebaseAppCheck.instance, config.flavor),
+    appStatusRepository.initialize(),
   ).wait;
 
   registerDependencies(
@@ -87,13 +96,12 @@ Future<void> bootstrap() async {
       buildNumber: packageInfo.buildNumber,
     ),
     preferences: preferences,
-    crashReporter: FirebaseCrashReporter(crashlytics),
+    crashReporter: crashReporter,
     analytics: FirebaseAnalyticsService(FirebaseAnalytics.instance),
     auth: auth,
     firestore: firestore,
-    remoteConfig: FirebaseRemoteConfig.instance,
+    appStatusRepository: appStatusRepository,
   );
-  await locator<AppStatusRepository>().initialize();
 
   runApp(const GroceryApp());
 }

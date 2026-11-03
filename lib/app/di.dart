@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:get_it/get_it.dart';
 import 'package:grocery_app/core/config/app_config.dart';
 import 'package:grocery_app/core/config/app_info.dart';
@@ -9,7 +8,6 @@ import 'package:grocery_app/core/network/dio_client_factory.dart';
 import 'package:grocery_app/core/observability/analytics.dart';
 import 'package:grocery_app/core/observability/crash_reporter.dart';
 import 'package:grocery_app/core/storage/app_preferences.dart';
-import 'package:grocery_app/features/app_status/data/remote_config_app_status_repository.dart';
 import 'package:grocery_app/features/app_status/domain/app_status_config.dart';
 import 'package:grocery_app/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:grocery_app/features/auth/data/repositories/user_data_purger.dart';
@@ -39,7 +37,7 @@ void registerDependencies({
   required AnalyticsService analytics,
   required FirebaseAuth auth,
   required FirebaseFirestore firestore,
-  required FirebaseRemoteConfig remoteConfig,
+  required AppStatusRepository appStatusRepository,
 }) {
   final failureMapper = FailureMapper(crashReporter);
 
@@ -91,11 +89,5 @@ void registerDependencies({
         failureMapper: failureMapper,
       ),
     )
-    ..registerLazySingleton<AppStatusRepository>(
-      () => RemoteConfigAppStatusRepository(
-        remoteConfig: remoteConfig,
-        crashReporter: crashReporter,
-        isProd: config.isProd,
-      ),
-    );
+    ..registerSingleton<AppStatusRepository>(appStatusRepository);
 }
