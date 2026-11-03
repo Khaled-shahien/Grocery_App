@@ -90,5 +90,52 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 ## D-19: CI pins the Flutter version that was verified locally (3.48.0-0.5.pre, beta)
 - **Why:** reproducibility. The lockfile was resolved and every check passed on this exact SDK. **Recommendation:** move to the next stable release when it comes out (HUMAN_ACTIONS), changing the version in one place in the workflow.
 
-## D-20: Backend for real launch (catalog, inventory, orders, payments)
-*(Phase 7; the full analysis is appended below when that phase is reached.)*
+
+## D-20: Backend for a real launch (catalog, inventory, orders, payments). Recommendation only, not implemented
+**Today:** the products come from two public mockapi.io endpoints (anyone can edit them), and nothing creates orders. Cart prices are display snapshots.
+
+**What a real launch needs:**
+1. **Catalog and inventory owned by the business:** product master data, per-branch stock, prices with history, and admin tooling.
+2. **Orders:** an `orders/{orderId}` model (lines, quantities, server-computed totals, delivery slot and address, status machine *pending → paid → preparing → out for delivery → delivered / cancelled*), written **only by the server**.
+3. **Server-side pricing:** checkout is a callable Cloud Function that reads the cart, **re-prices every line from the catalog, re-checks stock**, applies delivery fees and promotions, and creates the order. **Client-sent prices are never trusted.** The cart's `unitPriceMinor` is only for display.
+4. **Payments:** an intent created server-side, the provider's hosted checkout or SDK, and **webhook-confirmed** payment status (never trust the client's "success").
+5. Delivery addresses, a notifications channel (FCM), and refunds/cancellations.
+
+**Backend options**
+
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Firestore + Cloud Functions (recommended)** | Already in use (auth, rules, emulator tests); no servers to run; Functions handle checkout, webhooks and stock with transactions; scales to an early-stage Egyptian grocery easily | Reporting/analytics needs BigQuery export; complex inventory queries are limited |
+| B. Dedicated API (NestJS/Go + Postgres) behind Firebase Auth tokens | Relational inventory and reporting; ACID across tables | A service to build and operate (hosting, on-call, migrations); slower to first order |
+| C. Commerce SaaS (Shopify/commercetools headless) | Admin, catalog and orders out of the box | Cost; Arabic/EGP/local payment support varies; less control |
+
+**Payment providers for Egypt**
+
+| Provider | Notes |
+|---|---|
+| **Paymob (recommended first)** | Widest local coverage: cards (Meeza, Visa/MC), mobile wallets (Vodafone Cash etc.), kiosks, installments (valU, Souhoola); Flutter SDK + server API + HMAC-signed webhooks; EGP settlement |
+| Fawry | Very strong cash/kiosk network and FawryPay cards; good as a second method for cash-preferring customers |
+| Stripe | Not available to Egyptian-registered businesses (as of the last review); only viable for a foreign entity |
+| Cash on delivery | Lowest friction locally; needs server-side order confirmation and COD reconciliation |
+
+**Recommendation:** Option A. Move the catalog into Firestore (read-only to clients by rules, edited through an admin tool or Functions); add a `createOrder` callable Function that re-prices and reserves stock in a transaction; integrate **Paymob** (cards + wallets) with webhook confirmation, plus **cash on delivery** at launch; add Fawry later if kiosk payments are wanted. The client changes are contained: swap `CatalogRepositoryImpl`'s data source, and add a checkout feature behind a new repository. The cart model already uses integer money.
+
+## D-21: Tajawal bundled as the Arabic fallback font
+- **Why:** Poppins has no Arabic glyphs, so Arabic text used each OEM's fallback font. Tajawal (SIL OFL, 184 KB for three weights) gives consistent Arabic typography, pairs with Poppins' geometric style, and makes golden tests deterministic.
+
+## D-22: Emulator runs use a `demo-grocery` project id
+- **Why:** with `USE_FIREBASE_EMULATOR=true`, bootstrap overrides the Firebase project ID with a `demo-` ID, so emulator-based tests and manual QA can never reach real data. Debug builds alone allow cleartext to `10.0.2.2`/`localhost` (debug source set); release keeps cleartext blocked. The assert in bootstrap also forbids emulator mode in prod builds.
+
+## D-23: Generated placeholder launcher icon and splash
+- **Why:** the app shipped Flutter's default icon, and the only brand mark (lemon, 171×186 px) is too small for a 1024 px store icon. A white Material basket glyph on brand green is generated reproducibly (`tool/brand/`) and fed to `flutter_launcher_icons`/`flutter_native_splash`. Final artwork is a human action (HUMAN_ACTIONS 12).
+
+## D-24: Analytics and crash collection are opt-in
+- **Decision:** collection is disabled in the Android manifest and iOS Info.plist and enabled at runtime only after the user taps "Allow" (a one-time prompt; a switch in Profile). Debug builds never send crash reports.
+- **Alternatives:** on by default with opt-out.
+- **Why:** the brief says "respect user consent". Egypt's PDPL (Law 151/2020) favors explicit consent, and it keeps the store privacy answers simple.
+
+## D-25: Snackbars with actions auto-dismiss unless a screen reader is on
+- **Why:** recent Flutter makes action snackbars persistent by default, which covered the checkout button. They now use `persist: MediaQuery.accessibleNavigationOf(context)`, so screen-reader users still get unlimited time to reach "Undo".
+
+## D-26: The feature rewrite landed as one commit
+- **Why:** the legacy features were coupled through global mutable cubits and shared models (e.g. the cart model inside `categories`). Splitting per feature would have needed throwaway adapters for every step to keep each commit compiling. The infrastructure work before it (deps, toolchain, rules, config, network, App Check) and the follow-ups (tests, performance, fonts, compliance) are separate, focused commits.

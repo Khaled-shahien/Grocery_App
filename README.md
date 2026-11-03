@@ -1,217 +1,118 @@
 # Grocery App
 
-A modern, feature-rich grocery shopping application built with Flutter. This app provides a seamless shopping experience with Firebase integration for authentication and data management.
+A grocery shopping app for Egypt, in **Arabic and English (full RTL)**, built with Flutter, BLoC and Firebase. You can browse the catalog, search and sort, keep favorites and build a cart that syncs across devices.
 
-## 📱 Screenshots
-
-<p align="center">
-  <img src="screenshot/Screenshot_1761909739.png" width="200" alt="Splash Screen"/>
-  <img src="screenshot/Screenshot_1761909742.png" width="200" alt="Onboarding Screen"/>
-  <img src="screenshot/Screenshot_1761909763.png" width="200" alt="Home Screen"/>
-  <img src="screenshot/Screenshot_1761909770.png" width="200" alt="Categories Screen"/>
-</p>
+> **Status:** production-hardened client; **checkout is not live yet** (no real backend or payments, see `docs/DECISIONS.md` D-20). Products come from a demo API.
 
 <p align="center">
-  <img src="screenshot/Screenshot_1761909772.png" width="200" alt="Cart Screen"/>
-  <img src="screenshot/Screenshot_1761909775.png" width="200" alt="Profile Screen"/>
-  <img src="screenshot/Screenshot_1761909777.png" width="200" alt="Login Screen"/>
-  <img src="screenshot/Screenshot_1761909874.png" width="200" alt="Signup Screen"/>
+  <img src="docs/screenshots/after/home_en.png" width="200" alt="Home (English)"/>
+  <img src="docs/screenshots/after/home_ar.png" width="200" alt="Home (Arabic, RTL)"/>
+  <img src="docs/screenshots/after/cart.png" width="200" alt="Cart"/>
+  <img src="docs/screenshots/after/profile_ar.png" width="200" alt="Profile (Arabic)"/>
 </p>
 
-## 🌟 Features
+## Features
+- Email sign-up / sign-in, password reset, email verification, **in-app account deletion**
+- Catalog by category, **debounced search** (Arabic and English names), sorting, category filters, product details
+- Trending deals and recommendations from the API
+- **Cart and favorites synced to the user's account** (Firestore), optimistic updates with rollback, undo on removal
+- Prices in **EGP**, computed in integer piasters
+- Light/dark theme, Arabic/English, 200% text, screen-reader labels, 48dp targets, tablet layout with a navigation rail
+- Offline banner and automatic retry when the connection returns
+- Force-update and maintenance mode via Remote Config
+- Crash reporting and analytics, **only after user consent**
 
-- **User Authentication**: Secure sign up and login with Firebase Authentication
-- **Product Browsing**: Explore products by categories
-- **Shopping Cart**: Add, remove, and manage items in your cart
-- **Favorites**: Save your favorite products for quick access
-- **User Profile**: Manage personal information and account settings
-- **Trending Deals**: Discover special offers and promotions
-- **Responsive Design**: Works seamlessly on mobile, tablet, and desktop
-
-## 🛠️ Technologies & Packages
-
-### Core Technologies
-- **Flutter**: Cross-platform mobile development framework
-- **Dart**: Programming language for Flutter
-- **Firebase**: Backend-as-a-Service for authentication and data storage
-
-### Key Packages
-- **go_router**: Advanced routing and navigation
-- **flutter_bloc**: State management using the BLoC pattern
-- **dio**: HTTP client for API requests
-- **firebase_core**: Core Firebase integration
-- **firebase_auth**: Firebase Authentication
-- **cloud_firestore**: Cloud Firestore database
-- **cached_network_image**: Efficient image loading and caching
-- **curved_navigation_bar**: Beautiful curved navigation bar
-- **shimmer**: Loading skeleton animations
-- **json_annotation**: JSON serialization support
-
-## 🏗️ Architecture
-
-The app follows a modular architecture with clear separation of concerns:
+## Architecture
 
 ```
 lib/
-├── constants/              # App-wide constants and assets
-├── core/                   # Shared logic and utilities
-│   ├── api/                # HTTP requests and API services
-│   ├── constants/          # App constants
-│   ├── errors/             # Custom exceptions and failures
-│   ├── helper_function/    # Utility functions
-│   ├── navigation/         # App routing configuration
-│   ├── services/           # Firebase and shared services
-│   ├── theme/              # App styling and themes
-│   └── widgets/            # Reusable UI components
-└── features/               # Feature-based modules
-    ├── auth/               # Authentication flow
-    ├── cart/               # Shopping cart functionality
-    ├── categories/         # Product categorization
-    ├── favorites/          # Favorite items management
-    ├── home/               # Main dashboard
-    ├── layout/             # Main app layout
-    ├── onboarding/         # User onboarding experience
-    ├── profile/            # User profile management
-    ├── splash/             # Splash screen
-    └── trending_deals/     # Promotional deals section
+├── app/                 bootstrap, DI (get_it), router (go_router), shell
+├── core/                config, error (Result/Failure), network (Dio), money,
+│                        theme/tokens, l10n helpers, widgets, observability
+├── features/<feature>/
+│   ├── domain/          entities + repository interfaces (pure Dart)
+│   ├── data/            DTOs, Retrofit APIs, Firestore/Firebase repositories
+│   └── presentation/    Cubits (immutable Equatable state), screens, widgets
+└── l10n/                app_en.arb / app_ar.arb (+ generated code in gen/)
 ```
-
-## 🔄 App Flow
 
 ```mermaid
-graph TD
-    A[Splash Screen] --> B{First Time User?}
-    B -->|Yes| C[Onboarding Screens]
-    B -->|No| D[Login Screen]
-    C --> D
-    D --> E{Authenticated?}
-    E -->|Yes| F[Main Layout]
-    E -->|No| G[Signup Screen]
-    G --> F
-    F --> H[Home Screen]
-    H --> I[Navigation]
-    I --> J[Categories]
-    I --> K[Favorites]
-    I --> L[Home]
-    I --> M[Cart]
-    I --> N[Profile]
-    J --> O[Category Products]
-    L --> P[Trending Deals]
-    M --> Q[Checkout Process]
-    N --> R[Account Settings]
+flowchart LR
+  UI[Screens] --> C[Cubits]
+  C --> R[(Repository interfaces)]
+  R -.implemented by.-> D1[Retrofit + Dio -> demo API]
+  R -.implemented by.-> D2[Firestore / Firebase Auth]
+  S[SessionCubit] --> Router[go_router redirect]
+  S --> Cart[CartCubit] & Fav[FavoritesCubit]
 ```
 
-## 🎨 UI/UX Design
+- **Errors:** every data call returns `Result<T>`. `FailureMapper` is the single place where exceptions become typed `Failure`s, and the UI maps failures to localized messages.
+- **Routing:** a pure `resolveRedirect()` (unit-tested) drives splash → onboarding → auth → app, plus force-update and maintenance. Deep links survive sign-in via `?from=`.
+- **Per-user state:** cart and favorites cubits follow the `SessionCubit`, so signing out clears them.
+- Decisions and trade-offs: [`docs/DECISIONS.md`](docs/DECISIONS.md). Original audit: [`docs/AUDIT.md`](docs/AUDIT.md).
 
-### Color Palette
-- **Primary Orange**: `#E67F1E` - Used for accents and call-to-action buttons
-- **Primary Green**: `#12B76A` - Used for success states and confirmations
-- **White**: `#FFFFFF` - Background and clean elements
-- **Black**: `#000000` - Primary text color
+## Getting started
 
-### Typography
-- **Poppins**: Main font family with weights 400, 500, 600, 700
-- **Jost**: Secondary font for headings
-- **Inter**: Bold text elements
+Requirements: Flutter **3.48.0-0.5.pre** (the version CI uses), Java 17 for Android builds, Xcode 16+ for iOS, Node 20+ and Java 21+ for the Firestore rules tests.
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Flutter SDK (3.8.0 or higher)
-- Dart SDK
-- Android Studio or VS Code
-- Firebase account
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/grocery_app.git
-   ```
-
-2. Navigate to the project directory:
-   ```bash
-   cd grocery_app
-   ```
-
-3. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-
-4. Set up Firebase:
-   - Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
-   - Add your Android/iOS app to the Firebase project
-   - Download `google-services.json` (Android) and `GoogleService-Info.plist` (iOS)
-   - Place these files in their respective directories
-
-5. Run the app:
-   ```bash
-   flutter run
-   ```
-
-## 📁 Project Structure
-
-The app follows a feature-first architecture where each major functionality is organized in its own directory under `lib/features/`:
-
-```
-features/
-├── auth/                 # Authentication system
-│   ├── data/             # Models and repositories
-│   ├── domain/           # Business logic
-│   └── presentation/     # UI components and state management
-├── cart/                 # Shopping cart functionality
-├── categories/           # Product categories
-├── favorites/            # Favorite items
-├── home/                 # Main dashboard
-├── layout/               # Main app layout with navigation
-├── onboarding/           # First-time user experience
-├── profile/              # User profile management
-├── splash/               # Initial loading screen
-└── trending_deals/       # Special offers section
-```
-
-## 🔐 Firebase Integration
-
-The app uses Firebase for:
-- **Authentication**: Email/password sign up and login
-- **Firestore**: Storing user data and product information
-- **Real-time Updates**: Instant synchronization of cart and favorites
-
-## 📱 Responsive Design
-
-The app is designed to work on multiple platforms:
-- **Mobile**: Primary target platform
-- **Tablet**: Optimized layouts for larger screens
-- **Desktop**: Experimental support for desktop platforms
-- **Web**: Browser-based version
-
-## 🧪 Testing
-
-The app includes:
-- Unit tests for business logic
-- Widget tests for UI components
-- Integration tests for critical user flows
-
-To run tests:
 ```bash
-flutter test
+flutter pub get        # also generates l10n
+# Run a flavor (dev | staging | prod):
+flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
-## 🤝 Contributing
+A run without `--dart-define-from-file` shows a configuration error instead of silently calling the wrong backend. See [`config/README.md`](config/README.md) for the keys.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a pull request
+| Flavor | Android app id | App name | Firebase project |
+|---|---|---|---|
+| dev | `com.example.grocery_app.dev` | Grocery Dev | `nti-project-811dc` |
+| staging | `com.example.grocery_app.staging` | Grocery Staging | dev project for now ⚠️ |
+| prod | `com.example.grocery_app` | Grocery App | dev project for now ⚠️ |
 
-## 📄 License
+⚠️ Separate Firebase projects and the final app ID are owner actions ([`docs/HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md)).
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+### Local backend (Firebase Emulator Suite)
+```bash
+firebase emulators:start --only auth,firestore --project demo-grocery
+flutter run --flavor dev --dart-define-from-file=config/dev.json --dart-define=USE_FIREBASE_EMULATOR=true
+```
+Emulator mode uses the `demo-grocery` project ID, so it never touches real data.
 
-## 🙏 Acknowledgements
+### Code generation
+```bash
+flutter gen-l10n                                            # after editing lib/l10n/*.arb
+dart run build_runner build --delete-conflicting-outputs    # Retrofit clients
+```
 
-- [Flutter](https://flutter.dev/)
-- [Firebase](https://firebase.google.com/)
-- [Material Design](https://material.io/)
+## Testing
+```bash
+flutter analyze --fatal-infos                 # strict rule set, must be 0 issues
+flutter test --coverage                       # unit + cubit + widget + golden
+node tool/coverage_report.mjs --min=80        # domain + state coverage gate
+flutter test --update-goldens --tags golden   # regenerate goldens after UI changes
+cd firestore-tests && npm ci && npm run test:emulator    # security rules
+# End-to-end (Android emulator + Firebase emulators running):
+flutter test integration_test --flavor dev --dart-define-from-file=config/dev.json --dart-define=USE_FIREBASE_EMULATOR=true
+```
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs format, analyze (fatal on infos), generated-code drift, tests with the coverage gate, the rules tests, an obfuscated Android AAB and an iOS no-codesign build on every PR. [`integration.yml`](.github/workflows/integration.yml) runs the end-to-end flow on main.
+
+## Releasing
+1. Bump `version: x.y.z+build` in `pubspec.yaml`. The build number must always increase. Use semver for `x.y.z`.
+2. Android (needs `android/key.properties`; prod refuses to build without it):
+   ```bash
+   flutter build appbundle --release --flavor prod --dart-define-from-file=config/prod.json \
+     --obfuscate --split-debug-info=build/symbols/prod
+   firebase crashlytics:symbols:upload --app=<android-app-id> build/symbols/prod
+   ```
+3. iOS:
+   ```bash
+   flutter build ipa --release --dart-define-from-file=config/prod.json \
+     --obfuscate --split-debug-info=build/symbols/ios
+   ```
+4. To force old versions to update, raise `min_supported_build` in Remote Config.
+
+Store privacy answers: [`docs/STORE_COMPLIANCE.md`](docs/STORE_COMPLIANCE.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
+
+## License and credits
+Fonts: Poppins and Tajawal (SIL Open Font License 1.1). Product images and data are from the public demo API.
