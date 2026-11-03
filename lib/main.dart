@@ -1,3 +1,4 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +7,7 @@ import 'package:grocery_app/core/config/app_config.dart';
 import 'package:grocery_app/core/config/firebase/firebase_options_for_flavor.dart';
 import 'package:grocery_app/core/navigation/app_router.dart';
 import 'package:grocery_app/core/network/dio_client_factory.dart';
+import 'package:grocery_app/core/security/app_check.dart';
 import 'package:grocery_app/core/services/shared_preferences_singleton.dart';
 import 'package:grocery_app/core/widgets/custom_snackbar.dart';
 import 'package:grocery_app/features/cart/cubit/cart/cart_cubit.dart';
@@ -17,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
   await Firebase.initializeApp(options: firebaseOptionsFor(config.flavor));
+  await activateAppCheck(FirebaseAppCheck.instance, config.flavor);
   await AppPrefs.init();
 
   final apiService = ApiService(
