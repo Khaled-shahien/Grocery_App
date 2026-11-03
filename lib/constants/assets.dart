@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_single_quotes
 class Assets {
   Assets._();
-  
+
   /// Assets for fontsInterBold
   /// assets/fonts/Inter_Bold.ttf
   static const String fontsInterBold = "assets/fonts/Inter_Bold.ttf";
@@ -32,7 +32,8 @@ class Assets {
 
   /// Assets for fontsPoppinsSemiBold
   /// assets/fonts/Poppins-SemiBold.ttf
-  static const String fontsPoppinsSemiBold = "assets/fonts/Poppins-SemiBold.ttf";
+  static const String fontsPoppinsSemiBold =
+      "assets/fonts/Poppins-SemiBold.ttf";
 
   /// Assets for imagesBowl
   /// assets/images/bowl.png
@@ -40,15 +41,18 @@ class Assets {
 
   /// Assets for imagesCleaningProducts
   /// assets/images/cleaning_products.png
-  static const String imagesCleaningProducts = "assets/images/cleaning_products.png";
+  static const String imagesCleaningProducts =
+      "assets/images/cleaning_products.png";
 
   /// Assets for imagesDeliveryScooter
   /// assets/images/delivery_scooter.png
-  static const String imagesDeliveryScooter = "assets/images/delivery_scooter.png";
+  static const String imagesDeliveryScooter =
+      "assets/images/delivery_scooter.png";
 
   /// Assets for imagesEgesBasketIcon
   /// assets/images/eges_basket_icon.svg
-  static const String imagesEgesBasketIcon = "assets/images/eges_basket_icon.svg";
+  static const String imagesEgesBasketIcon =
+      "assets/images/eges_basket_icon.svg";
 
   /// Assets for imagesFavorite
   /// assets/images/favorite.svg
@@ -56,7 +60,8 @@ class Assets {
 
   /// Assets for imagesFriedFoodPlate
   /// assets/images/fried_food_plate.png
-  static const String imagesFriedFoodPlate = "assets/images/fried_food_plate.png";
+  static const String imagesFriedFoodPlate =
+      "assets/images/fried_food_plate.png";
 
   /// Assets for imagesFruitsIcon
   /// assets/images/fruits_icon.svg
@@ -64,15 +69,18 @@ class Assets {
 
   /// Assets for imagesGirlWithGroceryBag
   /// assets/images/girl_with_grocery_bag.png
-  static const String imagesGirlWithGroceryBag = "assets/images/girl_with_grocery_bag.png";
+  static const String imagesGirlWithGroceryBag =
+      "assets/images/girl_with_grocery_bag.png";
 
   /// Assets for imagesHealthyFoodBowl1
   /// assets/images/healthy_food_bowl_1.png
-  static const String imagesHealthyFoodBowl1 = "assets/images/healthy_food_bowl_1.png";
+  static const String imagesHealthyFoodBowl1 =
+      "assets/images/healthy_food_bowl_1.png";
 
   /// Assets for imagesHealthyFoodBowl2
   /// assets/images/healthy_food_bowl_2.png
-  static const String imagesHealthyFoodBowl2 = "assets/images/healthy_food_bowl_2.png";
+  static const String imagesHealthyFoodBowl2 =
+      "assets/images/healthy_food_bowl_2.png";
 
   /// Assets for imagesHome
   /// assets/images/home.svg
@@ -84,7 +92,8 @@ class Assets {
 
   /// Assets for imagesMilkCartonIcon
   /// assets/images/milk_carton_icon.svg
-  static const String imagesMilkCartonIcon = "assets/images/milk_carton_icon.svg";
+  static const String imagesMilkCartonIcon =
+      "assets/images/milk_carton_icon.svg";
 
   /// Assets for imagesMushroomsIcon
   /// assets/images/mushrooms_icon.svg
@@ -92,7 +101,8 @@ class Assets {
 
   /// Assets for imagesNoodlesBowlIcon
   /// assets/images/noodles_bowl_icon.svg
-  static const String imagesNoodlesBowlIcon = "assets/images/noodles_bowl_icon.svg";
+  static const String imagesNoodlesBowlIcon =
+      "assets/images/noodles_bowl_icon.svg";
 
   /// Assets for imagesPancakesIcon
   /// assets/images/pancakes_icon.svg
@@ -112,18 +122,17 @@ class Assets {
 
   /// Assets for imagesVegetableBasket
   /// assets/images/vegetable_basket.png
-  static const String imagesVegetableBasket = "assets/images/vegetable_basket.png";
+  static const String imagesVegetableBasket =
+      "assets/images/vegetable_basket.png";
 
   /// Assets for imagesVegetablesIcon
   /// assets/images/vegetables_icon.svg
-  static const String imagesVegetablesIcon = "assets/images/vegetables_icon.svg";
+  static const String imagesVegetablesIcon =
+      "assets/images/vegetables_icon.svg";
 
   /// Assets for imagesViewGrid
   /// assets/images/view-grid.svg
   static const String imagesViewGrid = "assets/images/view-grid.svg";
 
-
-
-  static const String tomatoes  = "assets/images/tomatoes.svg";
+  static const String tomatoes = "assets/images/tomatoes.svg";
 }
-

@@ -142,7 +142,8 @@ class _SignupViewBodyState extends State<SignupViewBody> {
                               return 'email can not be empty';
                             }
                             final emailRegExp = RegExp(
-                                r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                            );
                             if (!emailRegExp.hasMatch(value)) {
                               return 'invalid format';
                             }
@@ -173,11 +174,11 @@ class _SignupViewBodyState extends State<SignupViewBody> {
                                 context
                                     .read<SignUpCubit>()
                                     .signUpWithEmailPassword(
-                                  fName: fNameController.text.trim(),
-                                  lName: lNameController.text.trim(),
-                                  email: emailController.text.trim(),
-                                  password: passwordController.text.trim(),
-                                );
+                                      fName: fNameController.text.trim(),
+                                      lName: lNameController.text.trim(),
+                                      email: emailController.text.trim(),
+                                      password: passwordController.text.trim(),
+                                    );
                               } else {
                                 autoValidateMode = AutovalidateMode.always;
                                 setState(() {});
@@ -186,7 +187,9 @@ class _SignupViewBodyState extends State<SignupViewBody> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.mediumYellow,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
                               ),
                             ),
                             child: Text(

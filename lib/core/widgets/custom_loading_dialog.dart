@@ -22,11 +22,8 @@ class CustomLoadingDialog {
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withOpacity(0.7),
-      builder: (context) => _LoadingDialogWidget(
-        title: title,
-        message: message,
-        type: type,
-      ),
+      builder: (context) =>
+          _LoadingDialogWidget(title: title, message: message, type: type),
     );
   }
 
@@ -136,9 +133,10 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
       CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _scaleController, curve: Curves.easeIn),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _scaleController, curve: Curves.easeIn));
 
     _scaleController.forward();
     _rotationController.repeat();
@@ -245,10 +243,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.white,
-                        _getBackgroundColor(),
-                      ],
+                      colors: [AppColors.white, _getBackgroundColor()],
                     ),
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
@@ -272,7 +267,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const SizedBox(height: 20),
-                      
+
                       // Title
                       Text(
                         widget.title,
@@ -284,14 +279,15 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      
+
                       const SizedBox(height: 12),
-                      
+
                       // Message with animated dots
                       AnimatedBuilder(
                         animation: _dotsController,
                         builder: (context, child) {
-                          int dotCount = (_dotsController.value * 3).floor() % 4;
+                          int dotCount =
+                              (_dotsController.value * 3).floor() % 4;
                           String dots = '.' * dotCount;
                           return Text(
                             '${widget.message}$dots',
@@ -304,9 +300,9 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                           );
                         },
                       ),
-                      
+
                       const SizedBox(height: 30),
-                      
+
                       // Progress Indicator
                       SizedBox(
                         width: 80,
@@ -338,7 +334,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                                 );
                               },
                             ),
-                            
+
                             // Inner white circle
                             Container(
                               width: 64,
@@ -355,7 +351,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                                 ],
                               ),
                             ),
-                            
+
                             // Pulsing icon
                             AnimatedBuilder(
                               animation: _pulseController,
@@ -374,7 +370,9 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: _getPrimaryColor().withOpacity(0.5),
+                                          color: _getPrimaryColor().withOpacity(
+                                            0.5,
+                                          ),
                                           blurRadius: 15,
                                           spreadRadius: 2,
                                         ),
@@ -392,9 +390,9 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                           ],
                         ),
                       ),
-                      
+
                       const SizedBox(height: 20),
-                      
+
                       // Animated wave
                       SizedBox(
                         height: 40,
@@ -414,7 +412,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                     ],
                   ),
                 ),
-                
+
                 // Floating animated icon at top
                 Positioned(
                   top: -30,
@@ -458,7 +456,7 @@ class _LoadingDialogWidgetState extends State<_LoadingDialogWidget>
                     },
                   ),
                 ),
-                
+
                 // Floating particles
                 ...List.generate(5, (index) {
                   return Positioned(
@@ -547,9 +545,10 @@ class _FloatingParticleState extends State<_FloatingParticle>
       vsync: this,
     );
 
-    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) {

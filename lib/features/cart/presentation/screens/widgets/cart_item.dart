@@ -48,7 +48,9 @@ class CartItem extends StatelessWidget {
                       width: imageSize,
                       decoration: BoxDecoration(
                         color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(screenWidth * 0.045),
+                        borderRadius: BorderRadius.circular(
+                          screenWidth * 0.045,
+                        ),
                       ),
                       child: Icon(
                         Icons.image_not_supported,
@@ -110,7 +112,9 @@ class CartItem extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.02),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.02,
+                      ),
                       child: Text(
                         '${cartItem.quantity}',
                         style: TextStyle(

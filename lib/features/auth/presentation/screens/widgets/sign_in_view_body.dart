@@ -109,7 +109,8 @@ class _SignInViewBodyState extends State<SignInViewBody> {
                                     return 'email can not be empty';
                                   }
                                   final emailRegExp = RegExp(
-                                      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                                  );
                                   if (!emailRegExp.hasMatch(value)) {
                                     return 'invalid format';
                                   }

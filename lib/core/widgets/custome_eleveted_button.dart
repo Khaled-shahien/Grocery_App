@@ -19,15 +19,16 @@ class CustomeElevatedButton extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         minimumSize: Size(300, 50),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: BorderSide(color: AppColors.darkYellow, width: 2),
       ),
       child: Text(
         text,
         style: const TextStyle(
-            fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black),
+          fontWeight: FontWeight.bold,
+          fontSize: 18,
+          color: Colors.black,
+        ),
       ),
     );
   }

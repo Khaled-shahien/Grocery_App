@@ -81,8 +81,9 @@ class _OnboardingScreenBodyState extends State<OnboardingScreenBody> {
       animation: _pageController,
       builder: (context, child) {
         // Calculate current page for background color animation
-        final currentPage =
-        _pageController.hasClients ? (_pageController.page ?? 0) : 0.0;
+        final currentPage = _pageController.hasClients
+            ? (_pageController.page ?? 0)
+            : 0.0;
         final pageIndex = currentPage.round().clamp(0, _pages.length - 1);
 
         // Check if we're on the last page

@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:grocery_app/core/theme/app_colors.dart';
 import 'package:grocery_app/core/theme/app_text_styles.dart';
 
-Widget buildTextField(String hint, {bool isPassword = false, required controller, String? Function(String?)?  validator}) {
+Widget buildTextField(
+  String hint, {
+  bool isPassword = false,
+  required controller,
+  String? Function(String?)? validator,
+}) {
   return TextFormField(
     controller: controller,
     obscureText: isPassword,
@@ -22,17 +27,11 @@ Widget buildTextField(String hint, {bool isPassword = false, required controller
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.mediumYellow,
-          width: 2,
-        ),
+        borderSide: const BorderSide(color: AppColors.mediumYellow, width: 2),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.mediumYellow,
-          width: 2,
-        ),
+        borderSide: const BorderSide(color: AppColors.mediumYellow, width: 2),
       ),
     ),
   );

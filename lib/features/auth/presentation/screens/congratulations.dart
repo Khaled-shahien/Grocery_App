@@ -8,10 +8,7 @@ import 'package:grocery_app/core/theme/app_text_styles.dart';
 class CongratulationsScreen extends StatefulWidget {
   final String userName;
 
-  const CongratulationsScreen({
-    super.key,
-    required this.userName,
-  });
+  const CongratulationsScreen({super.key, required this.userName});
 
   @override
   State<CongratulationsScreen> createState() => _CongratulationsScreenState();

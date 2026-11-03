@@ -36,10 +36,7 @@ class OnboardingPageContent extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             height: imageHeight,
-            child: Image.asset(
-              pageData.imagePath,
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset(pageData.imagePath, fit: BoxFit.cover),
           ),
           SizedBox(height: verticalSpacing),
           Padding(
@@ -54,7 +51,9 @@ class OnboardingPageContent extends StatelessWidget {
                 SizedBox(height: textSpacing),
                 Text(
                   pageData.description,
-                  style: pageData.descriptionStyle.copyWith(fontSize: descriptionFontSize),
+                  style: pageData.descriptionStyle.copyWith(
+                    fontSize: descriptionFontSize,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -84,7 +83,9 @@ class OnboardingPageContent extends StatelessWidget {
           SizedBox(height: textSpacing),
           Text(
             pageData.description,
-            style: pageData.descriptionStyle.copyWith(fontSize: descriptionFontSize),
+            style: pageData.descriptionStyle.copyWith(
+              fontSize: descriptionFontSize,
+            ),
             textAlign: TextAlign.center,
           ),
         ],

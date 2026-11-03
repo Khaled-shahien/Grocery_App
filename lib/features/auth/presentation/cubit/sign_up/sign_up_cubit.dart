@@ -26,7 +26,9 @@ class SignUpCubit extends Cubit<SignUpState> {
       password: password,
     );
     result.fold(
-      (failure) => emit(SignUpFailure(errMessage: failure.errMessage)),
+      (failure) => emit(
+        SignUpFailure(errMessage: 'Something went wrong, please try again.'),
+      ),
       (userEntity) => emit(SignUpSuccess(userEntity: userEntity)),
     );
   }
