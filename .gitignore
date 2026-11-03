@@ -43,3 +43,33 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Leftovers of removed platform folders (see docs/DECISIONS.md D-07)
+/macos/Flutter/ephemeral/
+
+# Secrets & signing - never commit
+.env
+.env.*
+*.keystore
+*.jks
+key.properties
+**/key.properties
+*.p12
+*.mobileprovision
+service-account*.json
+/config/*.local.json
+
+# Firebase tooling
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-debug.log
+.firebase/
+
+# Node (Firestore rules tests)
+node_modules/
+
+# Test output
+/coverage/
+**/failures/
+.flutter-plugins
