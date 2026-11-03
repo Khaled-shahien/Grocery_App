@@ -2,15 +2,21 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grocery_app/core/widgets/app_network_image.dart';
 
-/// Global test setup: loads the app font so goldens show real text, and
+/// Global test setup: loads the app fonts (Poppins, Tajawal for Arabic and
+/// Material Icons) so goldens show real glyphs, stubs network images, and
 /// installs a golden comparator that tolerates tiny cross-platform
 /// anti-aliasing differences (docs/DECISIONS.md D-18).
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await _loadFonts();
+  // Deterministic stand-in for network images (no disk-cache plugins here).
+  AppNetworkImage.debugImageBuilder = (_) =>
+      const ColoredBox(color: Color(0xFFB7D9C4), child: SizedBox.expand());
   if (goldenFileComparator is LocalFileComparator) {
     goldenFileComparator = _TolerantComparator(
       (goldenFileComparator as LocalFileComparator).basedir.resolve('x.dart'),
@@ -20,17 +26,35 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 }
 
 Future<void> _loadFonts() async {
-  final loader = FontLoader('Poppins');
-  for (final file in [
-    'Poppins-Regular.ttf',
-    'poppins.medium.ttf',
-    'Poppins-SemiBold.ttf',
-    'Poppins-Bold.ttf',
-  ]) {
-    final bytes = File('assets/fonts/$file').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  Future<void> load(String family, List<String> paths) async {
+    final loader = FontLoader(family);
+    for (final path in paths) {
+      final bytes = File(path).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    }
+    await loader.load();
   }
-  await loader.load();
+
+  await load('Poppins', [
+    for (final file in [
+      'Poppins-Regular.ttf',
+      'poppins.medium.ttf',
+      'Poppins-SemiBold.ttf',
+      'Poppins-Bold.ttf',
+    ])
+      'assets/fonts/$file',
+  ]);
+  await load('Tajawal', [
+    for (final weight in ['Regular', 'Medium', 'Bold'])
+      'assets/fonts/Tajawal-$weight.ttf',
+  ]);
+  // Material icons ship with the SDK; without them icons render as boxes.
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot != null) {
+    await load('MaterialIcons', [
+      '$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+    ]);
+  }
 }
 
 class _TolerantComparator extends LocalFileComparator {
