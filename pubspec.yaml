@@ -57,18 +57,6 @@ flutter:
     - assets/images/
 
   fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter_Bold.ttf
-          weight: 700
-
-    - family: Jost
-      fonts:
-        - asset: assets/fonts/Jost-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Jost-Bold.ttf
-          weight: 700
-
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
@@ -79,6 +67,4 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Poppins-Italic.ttf
-          style: italic
 

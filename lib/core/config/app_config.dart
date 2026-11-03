@@ -26,6 +26,8 @@ class AppConfig extends Equatable {
     const privacyUrl = String.fromEnvironment('PRIVACY_POLICY_URL');
     const supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
 
+    // Every argument is passed explicitly: these consts look "empty" to the
+    // analyzer but carry real values at build time.
     return AppConfig.parse(
       flavorName: flavorName,
       productsApiBaseUrl: productsUrl,
@@ -60,8 +62,11 @@ class AppConfig extends Equatable {
     }
     return AppConfig(
       flavor: flavor,
-      productsApiBaseUrl: _requireHttpsUrl('PRODUCTS_API_BASE_URL', productsApiBaseUrl),
-      homeApiBaseUrl: _requireHttpsUrl('HOME_API_BASE_URL', homeApiBaseUrl),
+      productsApiBaseUrl: _requireHttpsBaseUrl(
+        'PRODUCTS_API_BASE_URL',
+        productsApiBaseUrl,
+      ),
+      homeApiBaseUrl: _requireHttpsBaseUrl('HOME_API_BASE_URL', homeApiBaseUrl),
       privacyPolicyUrl: privacyPolicyUrl.isEmpty
           ? null
           : Uri.parse(_requireHttpsUrl('PRIVACY_POLICY_URL', privacyPolicyUrl)),
@@ -77,12 +82,17 @@ class AppConfig extends Equatable {
 
   bool get isProd => flavor == Flavor.prod;
 
+  static String _requireHttpsBaseUrl(String key, String value) {
+    final url = _requireHttpsUrl(key, value);
+    return url.endsWith('/') ? url : '$url/';
+  }
+
   static String _requireHttpsUrl(String key, String value) {
     final uri = Uri.tryParse(value);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       throw StateError('$key must be an absolute https:// URL, got "$value".');
     }
-    return value.endsWith('/') ? value : '$value/';
+    return value;
   }
 
   @override

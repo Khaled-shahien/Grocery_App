@@ -3,8 +3,8 @@ import 'package:equatable/equatable.dart';
 /// A typed, user-presentable description of why an operation failed.
 ///
 /// Failures never carry raw exception text for display; the presentation
-/// layer maps each subtype to a localized message (see `failure_message.dart`).
-sealed class Failure extends Equatable {
+/// layer maps each subtype to a localized message (`core/l10n/l10n.dart`).
+sealed class Failure extends Equatable implements Exception {
   const Failure();
 
   @override

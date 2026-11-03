@@ -23,7 +23,6 @@ abstract final class DioClientFactory {
         connectTimeout: connectTimeout,
         receiveTimeout: receiveTimeout,
         sendTimeout: sendTimeout,
-        responseType: ResponseType.json,
         headers: const {'Accept': 'application/json'},
       ),
     );
@@ -37,9 +36,6 @@ abstract final class DioClientFactory {
         LogInterceptor(
           requestHeader: false,
           responseHeader: false,
-          request: true,
-          requestBody: false,
-          responseBody: false,
           logPrint: (line) => debugPrint(line.toString()),
         ),
     ]);

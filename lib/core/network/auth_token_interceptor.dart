@@ -24,10 +24,7 @@ class AuthTokenInterceptor extends Interceptor {
       }
       handler.next(options);
     } on Object catch (error) {
-      handler.reject(
-        DioException(requestOptions: options, error: error),
-        true,
-      );
+      handler.reject(DioException(requestOptions: options, error: error), true);
     }
   }
 }

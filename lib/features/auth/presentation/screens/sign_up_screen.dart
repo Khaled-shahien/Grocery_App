@@ -1,64 +1,183 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:grocery_app/core/theme/app_colors.dart';
-import 'package:grocery_app/core/widgets/custom_loading_dialog.dart';
-import 'package:grocery_app/core/widgets/custom_snackbar.dart';
-import 'package:grocery_app/core/widgets/snackbar_type.dart';
-import 'package:grocery_app/core/navigation/app_router.dart';
-import 'package:grocery_app/features/auth/presentation/cubit/sign_up/sign_up_cubit.dart';
-import 'package:grocery_app/features/auth/presentation/screens/widgets/signup_view_body.dart';
+import 'package:grocery_app/app/router/app_routes.dart';
+import 'package:grocery_app/core/l10n/l10n.dart';
+import 'package:grocery_app/core/observability/analytics.dart';
+import 'package:grocery_app/core/presentation/submission_state.dart';
+import 'package:grocery_app/core/theme/app_tokens.dart';
+import 'package:grocery_app/core/utils/validators.dart';
+import 'package:grocery_app/core/widgets/form_fields.dart';
+import 'package:grocery_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:grocery_app/features/auth/presentation/auth_cubits.dart';
+import 'package:grocery_app/features/auth/presentation/widgets/auth_scaffold.dart';
 
-class SignUpScreen extends StatefulWidget {
+class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
-}
-
-class _SignUpScreenState extends State<SignUpScreen> {
-  @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignUpCubit(),
-      child: Scaffold(
-        backgroundColor: AppColors.white,
-        body: BlocConsumer<SignUpCubit, SignUpState>(
-          listener: (context, state) {
-            if (state is SignUpLoading) {
-              // Show custom loading dialog
-              CustomLoadingDialog.showRegister(context);
-            } else {
-              // Hide custom loading dialog
-              CustomLoadingDialog.hide(context);
-            }
-
-            if (state is SignUpFailure) {
-              CustomSnackBar.show(
-                context: context,
-                title: 'Failed',
-                message: state.errMessage,
-                type: SnackBarType.error,
-              );
-            }
-            if (state is SignUpSuccess) {
-              CustomSnackBar.show(
-                context: context,
-                title: 'Success',
-                message: 'Account created successfully!',
-                type: SnackBarType.success,
-              );
-              context.go(
-                AppRoutes.congratulations,
-                extra: state.userEntity.fName,
-              );
-            }
-          },
-          builder: (context, state) {
-            return const SignupViewBody();
-          },
-        ),
+      create: (context) => SignUpCubit(
+        context.read<AuthRepository>(),
+        context.read<AnalyticsService>(),
       ),
+      child: const _SignUpView(),
+    );
+  }
+}
+
+class _SignUpView extends StatefulWidget {
+  const _SignUpView();
+
+  @override
+  State<_SignUpView> createState() => _SignUpViewState();
+}
+
+class _SignUpViewState extends State<_SignUpView> {
+  final _formKey = GlobalKey<FormState>();
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    TextInput.finishAutofillContext();
+    unawaited(
+      context.read<SignUpCubit>().submit(
+        firstName: _firstName.text,
+        lastName: _lastName.text,
+        email: _email.text,
+        password: _password.text,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    return BlocConsumer<SignUpCubit, SubmissionState>(
+      listenWhen: (previous, current) => current.status != previous.status,
+      listener: (context, state) {
+        switch (state.status) {
+          case SubmissionStatus.success:
+            context.go(AppRoutes.welcome);
+          case SubmissionStatus.failure:
+            showFailureSnackBar(context, state.failure!.message(l10n));
+          case SubmissionStatus.idle || SubmissionStatus.submitting:
+            break;
+        }
+      },
+      builder: (context, state) {
+        final busy = state.isSubmitting;
+        final firstName = AppTextField(
+          controller: _firstName,
+          label: l10n.firstNameLabel,
+          enabled: !busy,
+          maxLength: Validators.maxNameLength,
+          textCapitalization: TextCapitalization.words,
+          autofillHints: const [AutofillHints.givenName],
+          validator: (value) => Validators.firstName(value, l10n),
+        );
+        final lastName = AppTextField(
+          controller: _lastName,
+          label: l10n.lastNameLabel,
+          enabled: !busy,
+          maxLength: Validators.maxNameLength,
+          textCapitalization: TextCapitalization.words,
+          autofillHints: const [AutofillHints.familyName],
+          validator: (value) => Validators.lastName(value, l10n),
+        );
+
+        return AuthScaffold(
+          title: l10n.signUpTitle,
+          subtitle: l10n.signUpSubtitle,
+          child: AutofillGroup(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Side by side when there is room, stacked otherwise
+                  // (narrow phones, large text).
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final textScale = MediaQuery.textScalerOf(
+                        context,
+                      ).scale(1);
+                      if (constraints.maxWidth / textScale < 360) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            firstName,
+                            SizedBox(height: spacing.lg),
+                            lastName,
+                          ],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: firstName),
+                          SizedBox(width: spacing.md),
+                          Expanded(child: lastName),
+                        ],
+                      );
+                    },
+                  ),
+                  SizedBox(height: spacing.lg),
+                  AppTextField(
+                    controller: _email,
+                    label: l10n.emailLabel,
+                    enabled: !busy,
+                    prefixIcon: Icons.alternate_email_rounded,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    validator: (value) => Validators.email(value, l10n),
+                  ),
+                  SizedBox(height: spacing.lg),
+                  PasswordField(
+                    controller: _password,
+                    label: l10n.passwordLabel,
+                    helperText: l10n.passwordHelper,
+                    isNewPassword: true,
+                    enabled: !busy,
+                    validator: (value) => Validators.newPassword(value, l10n),
+                    onFieldSubmitted: (_) => _submit(),
+                  ),
+                  SizedBox(height: spacing.xl),
+                  LoadingButton(
+                    label: l10n.signUpButton,
+                    loading: busy,
+                    onPressed: _submit,
+                  ),
+                  SizedBox(height: spacing.lg),
+                  AuthSwitchPrompt(
+                    prompt: l10n.haveAccountPrompt,
+                    action: l10n.signInLink,
+                    onPressed: () => context.go(AppRoutes.login),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

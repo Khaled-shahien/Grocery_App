@@ -28,6 +28,16 @@ class FailureMapper {
     }
   }
 
+  /// Converts errors emitted by [stream] into [Failure]s.
+  Stream<T> mapErrors<T>(Stream<T> stream, {String? reason}) {
+    return stream.transform(
+      StreamTransformer<T, T>.fromHandlers(
+        handleError: (error, stackTrace, sink) =>
+            sink.addError(map(error, stackTrace, reason: reason), stackTrace),
+      ),
+    );
+  }
+
   Failure map(Object error, StackTrace stackTrace, {String? reason}) {
     final failure = _toFailure(error);
     if (failure is UnknownFailure || failure is ServerFailure) {
