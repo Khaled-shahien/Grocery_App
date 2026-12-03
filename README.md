@@ -4,6 +4,8 @@ A grocery shopping app for Egypt, in **Arabic and English (full RTL)**, built wi
 
 > **Status:** production-hardened client; **checkout is not live yet** (no real backend or payments, see `docs/DECISIONS.md` D-20). Products come from a demo API.
 
+## Screenshots
+
 <p align="center">
   <img src="docs/screenshots/after/home_en.png" width="200" alt="Home (English)"/>
   <img src="docs/screenshots/after/home_ar.png" width="200" alt="Home (Arabic, RTL)"/>
@@ -21,6 +23,16 @@ A grocery shopping app for Egypt, in **Arabic and English (full RTL)**, built wi
 - Offline banner and automatic retry when the connection returns
 - Force-update and maintenance mode via Remote Config
 - Crash reporting and analytics, **only after user consent**
+
+## Tech stack
+- **Framework:** Flutter and Dart (CI pins Flutter 3.47.9), Material 3
+- **State:** BLoC / Cubit (`flutter_bloc`) with immutable `equatable` state
+- **Navigation:** `go_router` with a unit-tested redirect function
+- **Dependency injection:** `get_it`
+- **Networking:** Dio and Retrofit (generated clients) against a demo API
+- **Firebase:** Authentication, Cloud Firestore, App Check, Crashlytics, Analytics, Remote Config
+- **Localization:** `flutter_localizations` and ARB files (Arabic and English)
+- **Testing:** unit, Cubit, widget, golden and integration tests, plus Firestore rules tests on the emulator
 
 ## Architecture
 
@@ -53,7 +65,7 @@ flowchart LR
 
 ## Getting started
 
-Requirements: Flutter **3.48.0-0.5.pre** (the version CI uses), Java 17 for Android builds, Xcode 16+ for iOS, Node 20+ and Java 21+ for the Firestore rules tests.
+Requirements: Flutter **3.47.9** (the version CI uses), Java 17 for Android builds, Xcode 16+ for iOS, Node 20+ and Java 21+ for the Firestore rules tests.
 
 ```bash
 flutter pub get        # also generates l10n
@@ -112,9 +124,15 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs format, analyze
    ```
 4. To force old versions to update, raise `min_supported_build` in Remote Config.
 
-Store privacy answers: [`docs/STORE_COMPLIANCE.md`](docs/STORE_COMPLIANCE.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
+Store privacy answers: [`docs/STORE_COMPLIANCE.md`](docs/STORE_COMPLIANCE.md).
 
-## License and credits
-Source code: [MIT License](LICENSE).
+## Project status
+Checkout is not live: there is no real order backend or payment provider yet (`docs/DECISIONS.md` D-20). Staging and prod still point at the dev Firebase project, and the final app ID is pending; both are owner actions in [`docs/HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
+
+## License
+Released under the [MIT License](LICENSE).
 
 Fonts: Poppins and Tajawal (SIL Open Font License 1.1). Product images and data are from the public demo API.
+
+## Maintainer
+Built and maintained by [Khaled Shahien](https://github.com/Khaled-shahien).
