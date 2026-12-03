@@ -115,4 +115,6 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs format, analyze
 Store privacy answers: [`docs/STORE_COMPLIANCE.md`](docs/STORE_COMPLIANCE.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
 
 ## License and credits
+Source code: [MIT License](LICENSE).
+
 Fonts: Poppins and Tajawal (SIL Open Font License 1.1). Product images and data are from the public demo API.
