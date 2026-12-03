@@ -65,7 +65,7 @@ Branch `production-readiness`. Commit hashes refer to this branch. Phases 3 and 
 - Manual run on an Android emulator against the Firebase emulators: onboarding → sign-up → welcome → home (live API data) → add to cart → cart → profile → switch to Arabic (full RTL) all worked. Screenshots in `docs/screenshots/after/`.
 - Two production bugs found by the new tests were fixed (privacy URL normalization; `?from=/onboarding`). Offline hangs on sign-up and name update were found during manual QA and fixed.
 
-**Before/after per screen** (before = `screenshot/`, after = `docs/screenshots/after/`)
+**Before/after per screen** (before = `docs/screenshots/before/`, after = `docs/screenshots/after/`)
 
 | Screen | Before | After |
 |---|---|---|
