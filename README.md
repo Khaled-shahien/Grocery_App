@@ -87,9 +87,9 @@ dart run build_runner build --delete-conflicting-outputs    # Retrofit clients
 ## Testing
 ```bash
 flutter analyze --fatal-infos                 # strict rule set, must be 0 issues
-flutter test --coverage                       # unit + cubit + widget + golden
+flutter test --coverage                       # unit + cubit + widget (+ golden on Linux)
 node tool/coverage_report.mjs --min=80        # domain + state coverage gate
-flutter test --update-goldens --tags golden   # regenerate goldens after UI changes
+flutter test --update-goldens --tags golden   # regenerate goldens on Linux after UI changes (DECISIONS D-18)
 cd firestore-tests && npm ci && npm run test:emulator    # security rules
 # End-to-end (Android emulator + Firebase emulators running):
 flutter test integration_test --flavor dev --dart-define-from-file=config/dev.json --dart-define=USE_FIREBASE_EMULATOR=true

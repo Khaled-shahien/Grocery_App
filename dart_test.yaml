@@ -1,3 +1,11 @@
 tags:
   golden:
     description: Pixel comparisons against committed goldens (test/golden/goldens).
+    # Goldens are rendered on Linux, where CI enforces them. Windows and
+    # macOS rasterize Arabic text a few pixels differently (~2-4%), so the
+    # comparison is skipped there (docs/DECISIONS.md D-18).
+    on_os:
+      windows:
+        skip: Goldens are Linux-rendered; CI enforces them (DECISIONS D-18).
+      mac-os:
+        skip: Goldens are Linux-rendered; CI enforces them (DECISIONS D-18).
