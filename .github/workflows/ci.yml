@@ -39,6 +39,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # test/flutter_test_config.dart loads Material Icons from the SDK cache
+      # (bin/cache/artifacts/material_fonts); a fresh runner does not have it
+      # until the universal artifacts are downloaded.
+      - name: Download universal SDK artifacts (Material Icons font)
+        run: flutter precache --universal
+
       - name: Generated code is up to date
         run: |
           flutter gen-l10n
