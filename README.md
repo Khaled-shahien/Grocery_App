@@ -6,12 +6,17 @@ A grocery shopping app for Egypt, in **Arabic and English (full RTL)**, built wi
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/after/home_en.png" width="200" alt="Home (English)"/>
-  <img src="docs/screenshots/after/home_ar.png" width="200" alt="Home (Arabic, RTL)"/>
-  <img src="docs/screenshots/after/cart.png" width="200" alt="Cart"/>
-  <img src="docs/screenshots/after/profile_ar.png" width="200" alt="Profile (Arabic)"/>
-</p>
+Captured on an Android emulator running against the Firebase emulators.
+
+| Onboarding | Sign in | Welcome | Home |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/after/onboarding.png" width="200" alt="Onboarding: fresh groceries every day"> | <img src="docs/screenshots/after/sign_in.png" width="200" alt="Sign-in screen"> | <img src="docs/screenshots/after/welcome.png" width="200" alt="Welcome screen after sign-up"> | <img src="docs/screenshots/after/home_en.png" width="200" alt="Home (English)"> |
+
+| Home (Arabic) | Cart | Profile (Arabic) |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/after/home_ar.png" width="200" alt="Home (Arabic, RTL)"> | <img src="docs/screenshots/after/cart.png" width="200" alt="Cart"> | <img src="docs/screenshots/after/profile_ar.png" width="200" alt="Profile (Arabic)"> |
+
+Before-and-after captures of the redesign are in [`docs/screenshots/`](docs/screenshots/).
 
 ## Features
 - Email sign-up / sign-in, password reset, email verification, **in-app account deletion**
