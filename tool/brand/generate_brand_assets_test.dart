@@ -13,24 +13,20 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test/flutter_test_config.dart' show materialIconsFontPath;
+
 const _green = Color(0xFF12B76A);
 const _size = 1024.0;
 
 Future<void> _loadIconFont() async {
   final root = Platform.environment['FLUTTER_ROOT']!;
-  final bytes = File(
-    '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
-  ).readAsBytesSync();
+  final bytes = File(materialIconsFontPath(root)).readAsBytesSync();
   final loader = FontLoader('MaterialIcons')
     ..addFont(Future.value(ByteData.view(bytes.buffer)));
   await loader.load();
 }
 
-Future<void> _render(
-  WidgetTester tester,
-  Widget child,
-  String path,
-) async {
+Future<void> _render(WidgetTester tester, Widget child, String path) async {
   final key = GlobalKey();
   await tester.pumpWidget(
     Directionality(
@@ -53,11 +49,8 @@ Future<void> _render(
   File(path).writeAsBytesSync(bytes!);
 }
 
-Widget _glyph(double size) => Icon(
-  Icons.shopping_basket_rounded,
-  size: size,
-  color: Colors.white,
-);
+Widget _glyph(double size) =>
+    Icon(Icons.shopping_basket_rounded, size: size, color: Colors.white);
 
 void main() {
   testWidgets('generate brand assets', (tester) async {
@@ -69,7 +62,10 @@ void main() {
     // Full icon (iOS, legacy Android): glyph on brand green.
     await _render(
       tester,
-      ColoredBox(color: _green, child: Center(child: _glyph(560))),
+      ColoredBox(
+        color: _green,
+        child: Center(child: _glyph(560)),
+      ),
       'assets/branding/app_icon.png',
     );
     // Adaptive-icon foreground: glyph inside the 66% safe zone, transparent.

@@ -51,10 +51,25 @@ Future<void> _loadFonts() async {
   // Material icons ship with the SDK; without them icons render as boxes.
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot != null) {
-    await load('MaterialIcons', [
-      '$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
-    ]);
+    await load('MaterialIcons', [materialIconsFontPath(flutterRoot)]);
   }
+}
+
+/// Path of the Material Icons font in the SDK cache.
+///
+/// Current SDKs ship `MaterialIcons-Regular.otf`; older ones shipped
+/// `materialicons-regular.otf`. The exact case matters on Linux CI runners,
+/// so probe both instead of relying on a case-insensitive file system.
+String materialIconsFontPath(String flutterRoot) {
+  final dir = '$flutterRoot/bin/cache/artifacts/material_fonts';
+  const names = ['MaterialIcons-Regular.otf', 'materialicons-regular.otf'];
+  for (final name in names) {
+    final path = '$dir/$name';
+    if (File(path).existsSync()) return path;
+  }
+  throw StateError(
+    'Material Icons font not found in $dir. Run `flutter precache`.',
+  );
 }
 
 class _TolerantComparator extends LocalFileComparator {

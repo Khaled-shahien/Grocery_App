@@ -39,15 +39,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # test/flutter_test_config.dart loads Material Icons from the SDK cache
-      # (bin/cache/artifacts/material_fonts). The restored tool cache can carry
-      # a material_fonts stamp without the files, so drop the stamp and fetch.
-      - name: Download Material Icons font into the SDK cache
-        run: |
-          rm -f "$FLUTTER_ROOT/bin/cache/material_fonts.stamp"
-          flutter precache --universal
-          test -f "$FLUTTER_ROOT/bin/cache/artifacts/material_fonts/materialicons-regular.otf"
-
       - name: Generated code is up to date
         run: |
           flutter gen-l10n
