@@ -82,12 +82,11 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 - **Decision:** the prod `applicationId` stays `com.example.grocery_app`, and dev/staging add suffixes.
 - **Why:** the final store identifier is permanent after the first upload and is tied to branding and Firebase registration. That's the owner's call, so it's listed in HUMAN_ACTIONS (step-by-step), with every reference in one place (`android/app/build.gradle.kts` `appIdBase`).
 
-## D-18: Golden tests use a tolerant comparator
-- **Decision:** goldens are generated on the developer OS, and the comparator accepts ≤ 1.5% pixel difference so CI (Linux) and Windows/macOS don't flake on anti-aliasing.
-- **Alternatives:** run goldens only on one OS; Docker-generated goldens.
-- **Why:** it keeps goldens enforced everywhere with low maintenance. If CI ever flakes, regenerate them on CI with `--update-goldens` via the manual workflow input.
-
-## D-19: CI pins the Flutter version that was verified locally (3.48.0-0.5.pre, beta)
+## D-18: Goldens are rendered and enforced on Linux (CI)
+- **Decision:** goldens in `test/golden/goldens` are the Linux renders produced by CI. The `golden` tag is skipped on Windows and macOS via `dart_test.yaml` (`on_os`), and the comparator still accepts ≤ 1.5% pixel difference for anti-aliasing noise between Linux runners.
+- **Why:** the original approach (goldens generated on Windows, 1.5% tolerance) failed on CI: Linux rasterizes the Arabic text lines ~3 px differently, giving 1.6–3.8% diffs with no visual regression. A single canonical OS keeps goldens strict without flaky tolerances.
+- **Updating goldens:** run `flutter test --update-goldens --tags golden` on Linux (CI runner, WSL or Docker). When a golden fails on CI, the `golden-failures` artifact contains the Linux `*_testImage.png` renders; review them, then copy them over the goldens.
+## D-19: CI pins the Flutter version that was verified locally (3.47.9, stable)
 - **Why:** reproducibility. The lockfile was resolved and every check passed on this exact SDK. **Recommendation:** move to the next stable release when it comes out (HUMAN_ACTIONS), changing the version in one place in the workflow.
 
 
