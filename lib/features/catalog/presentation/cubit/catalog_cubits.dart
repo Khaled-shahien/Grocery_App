@@ -16,6 +16,9 @@ class CatalogCubit extends LoadCubit<Catalog> {
   final CatalogRepository _repository;
 
   @override
+  Catalog? get saved => _repository.saved;
+
+  @override
   Future<Result<Catalog>> fetch({required bool forceRefresh}) =>
       _repository.getCatalog(forceRefresh: forceRefresh);
 }

@@ -33,10 +33,25 @@ class CatalogResponseDto {
     return CatalogResponseDto(categories: categories, skippedItems: skipped);
   }
 
+  factory CatalogResponseDto.fromEntity(Catalog catalog) => CatalogResponseDto(
+    categories: {
+      for (final MapEntry(:key, :value) in catalog.productsByCategory.entries)
+        key: [for (final product in value) ProductDto.fromEntity(product)],
+    },
+  );
+
   final Map<String, List<ProductDto>> categories;
 
   /// Items dropped because they were malformed or duplicated.
   final int skippedItems;
+
+  /// The same shape as the API sends, for the copy on the phone.
+  Map<String, Object?> toJson() => {
+    'categories': {
+      for (final MapEntry(:key, :value) in categories.entries)
+        key: [for (final dto in value) dto.toJson()],
+    },
+  };
 
   Catalog toEntity() => Catalog(
     productsByCategory: {

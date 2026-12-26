@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_app/core/error/failure.dart';
 import 'package:grocery_app/core/error/failure_mapper.dart';
 import 'package:grocery_app/core/error/result.dart';
+import 'package:grocery_app/core/storage/json_store.dart';
 import 'package:grocery_app/features/catalog/data/api/catalog_api.dart';
 import 'package:grocery_app/features/catalog/data/dtos/catalog_response_dto.dart';
 import 'package:grocery_app/features/catalog/data/repositories/catalog_repository_impl.dart';
@@ -14,6 +15,7 @@ import 'package:grocery_app/features/home/data/dtos/home_dtos.dart';
 import 'package:grocery_app/features/home/data/repositories/home_repository_impl.dart';
 import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/builders.dart';
 import '../helpers/fakes.dart';
@@ -28,6 +30,13 @@ DioException _offline() => DioException(
 );
 
 void main() {
+  late JsonStore store;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    store = await JsonStore.create();
+  });
+
   final mapper = FailureMapper(RecordingCrashReporter());
 
   group('CatalogRepositoryImpl', () {
@@ -41,6 +50,7 @@ void main() {
       repo = CatalogRepositoryImpl(
         api: api,
         failureMapper: mapper,
+        store: store,
         clock: () => now,
       );
     });
@@ -78,20 +88,48 @@ void main() {
       verify(api.getCatalog).called(3);
     });
 
-    test('maps errors, and serves stale data when a refresh fails', () async {
+    test('says that a refresh failed, and keeps the older data', () async {
       when(api.getCatalog).thenThrow(_offline());
       expect(
         (await repo.getCatalog() as Err<Catalog>).failure,
         const NetworkFailure(),
       );
+      expect(repo.saved, isNull);
 
       when(api.getCatalog).thenAnswer((_) async => response);
       await repo.getCatalog();
       when(api.getCatalog).thenThrow(_offline());
       expect(
-        await repo.getCatalog(forceRefresh: true),
-        isA<Success<Catalog>>(),
+        (await repo.getCatalog(forceRefresh: true) as Err<Catalog>).failure,
+        const NetworkFailure(),
       );
+      expect(repo.saved?.productsIn('fruits'), hasLength(2));
+    });
+
+    test('the next start begins with what the last visit loaded', () async {
+      when(api.getCatalog).thenAnswer((_) async => response);
+      final loaded = (await repo.getCatalog() as Success<Catalog>).value;
+
+      final next = CatalogRepositoryImpl(
+        api: api,
+        failureMapper: mapper,
+        store: store,
+        clock: () => now,
+      );
+      expect(next.saved, loaded);
+      // Saved data is only a start: prices still have to be asked for.
+      await next.getCatalog();
+      verify(api.getCatalog).called(2);
+    });
+
+    test('a damaged copy on the phone counts as none', () async {
+      for (final broken in <Object>[
+        'text',
+        {'categories': 5},
+      ]) {
+        await store.write(CatalogRepositoryImpl.storageKey, broken);
+        expect(repo.saved, isNull);
+      }
     });
 
     test(
@@ -112,25 +150,10 @@ void main() {
 
     setUp(() {
       api = _MockHomeApi();
-      repo = HomeRepositoryImpl(api: api, failureMapper: mapper);
+      repo = HomeRepositoryImpl(api: api, failureMapper: mapper, store: store);
     });
 
-    test('combines both endpoints into one feed', () async {
-      when(api.getRecommended).thenAnswer(
-        (_) async => [
-          RecommendedResponseDto.fromJson(const {
-            'recommended': [
-              {
-                'id': 'r1',
-                'title': 'عصائر',
-                'imageUrl': 'https://a.com/r.jpg',
-                'category': 'Beverages',
-              },
-              {'id': 'bad'},
-            ],
-          }),
-        ],
-      );
+    test('reads the deals and drops doubles', () async {
       when(api.getTrendingDeals).thenAnswer(
         (_) async => [
           TrendingDealsResponseDto.fromJson(const {
@@ -156,24 +179,26 @@ void main() {
         ],
       );
       final feed = (await repo.getFeed() as Success<HomeFeed>).value;
-      expect(feed.recommended.single.categoryId, 'beverages');
       final deal = feed.deals.single;
       expect(deal.localizedName('en'), 'Tomatoes');
       expect(deal.unit, 'kg');
       expect(deal.categoryId, 'vegetables');
       expect(deal.discountPercent, 20);
+
+      final next = HomeRepositoryImpl(
+        api: api,
+        failureMapper: mapper,
+        store: store,
+      );
+      expect(next.saved, feed);
     });
 
-    test(
-      'fails as a whole when an endpoint fails and nothing is cached',
-      () async {
-        when(api.getRecommended).thenAnswer((_) async => []);
-        when(api.getTrendingDeals).thenThrow(_offline());
-        expect(
-          (await repo.getFeed() as Err<HomeFeed>).failure,
-          const NetworkFailure(),
-        );
-      },
-    );
+    test('maps errors', () async {
+      when(api.getTrendingDeals).thenThrow(_offline());
+      expect(
+        (await repo.getFeed() as Err<HomeFeed>).failure,
+        const NetworkFailure(),
+      );
+    });
   });
 }

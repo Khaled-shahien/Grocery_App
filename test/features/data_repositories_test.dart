@@ -11,6 +11,7 @@ import 'package:grocery_app/core/money/money.dart';
 import 'package:grocery_app/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:grocery_app/features/auth/data/repositories/user_data_purger.dart';
 import 'package:grocery_app/features/auth/domain/entities/app_user.dart';
+import 'package:grocery_app/features/cart/data/cart_item_dto.dart';
 import 'package:grocery_app/features/cart/data/firestore_cart_repository.dart';
 import 'package:grocery_app/features/cart/domain/entities/cart.dart';
 import 'package:grocery_app/features/favorites/data/firestore_favorites_repository.dart';
@@ -70,10 +71,26 @@ void main() {
       expect((await repo.watchCart('bob').first).quantityOf('b'), 1);
     });
 
+    test('merging keeps the larger quantity and can be repeated', () async {
+      await repo.putItem('alice', cartItem('a', quantity: 5));
+      await repo.putItem('alice', cartItem('b'));
+      final guest = [
+        cartItem('a', quantity: 2),
+        cartItem('b', quantity: 3),
+        cartItem('c'),
+      ];
+      expect((await repo.mergeItems('alice', guest)).isSuccess, isTrue);
+      expect((await repo.mergeItems('alice', guest)).isSuccess, isTrue);
+      final cart = await repo.watchCart('alice').first;
+      expect(cart.quantityOf('a'), 5);
+      expect(cart.quantityOf('b'), 3);
+      expect(cart.quantityOf('c'), 1);
+      expect(cart.items, hasLength(3));
+    });
+
     test('CartItemDto round-trips', () {
       final item = cartItem('a', quantity: 4, priceMinor: 1234);
-      final json = CartItemDto.toJson(item)..remove('updatedAt');
-      expect(CartItemDto.fromJson(json), item);
+      expect(CartItemDto.fromJson(CartItemDto.toJson(item)), item);
     });
 
     test('CartItemDto rejects invalid documents', () {
@@ -116,6 +133,19 @@ void main() {
       expect(data['price'], 25); // EGP, like v1.0.0 documents
       expect(data['oldPrice'], 30);
       expect(data['addedAt'], isNotNull);
+    });
+
+    test('merging leaves what is there alone', () async {
+      await repo.add('alice', product('p1'));
+      final before = await firestore.favoritesOf('alice').doc('p1').get();
+      final result = await repo.addAll('alice', [product('p1'), product('p2')]);
+      expect(result.isSuccess, isTrue);
+      final after = await firestore.favoritesOf('alice').get();
+      expect(after.docs.map((d) => d.id), unorderedEquals(['p1', 'p2']));
+      expect(
+        after.docs.firstWhere((d) => d.id == 'p1')['addedAt'],
+        before['addedAt'],
+      );
     });
 
     test('reads legacy documents without addedAt, newest first', () async {
