@@ -8,17 +8,17 @@ A grocery app for Egypt, in **Arabic and English (full RTL)**, built with Flutte
 
 ## Screenshots
 
-Captured on an Android emulator running against the Firebase emulators.
+Captured on an Android emulator with the release build.
 
-| Onboarding | Sign in | Welcome | Home |
+| Home | Category | Product | Shopping list |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/after/onboarding.png" width="200" alt="Onboarding: fresh groceries every day"> | <img src="docs/screenshots/after/sign_in.png" width="200" alt="Sign-in screen"> | <img src="docs/screenshots/after/welcome.png" width="200" alt="Welcome screen after sign-up"> | <img src="docs/screenshots/after/home_en.png" width="200" alt="Home (English)"> |
+| <img src="docs/screenshots/after/home_en.webp" width="200" alt="Home with search, the shopping list, categories and deals"> | <img src="docs/screenshots/after/category.webp" width="200" alt="Fruits, with add buttons and quantity steppers"> | <img src="docs/screenshots/after/product.webp" width="200" alt="Product page for bananas"> | <img src="docs/screenshots/after/list.webp" width="200" alt="Shopping list grouped by category, one of four products picked"> |
 
-| Home (Arabic) | Cart | Profile (Arabic) |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/after/home_ar.png" width="200" alt="Home (Arabic, RTL)"> | <img src="docs/screenshots/after/cart.png" width="200" alt="Cart"> | <img src="docs/screenshots/after/profile_ar.png" width="200" alt="Profile (Arabic)"> |
+| Home (Arabic) | Shopping list (Arabic) | Dark theme | Without an account |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/after/home_ar.webp" width="200" alt="Home in Arabic, right to left"> | <img src="docs/screenshots/after/list_ar.webp" width="200" alt="Shopping list in Arabic"> | <img src="docs/screenshots/after/home_ar_dark.webp" width="200" alt="Home in Arabic, dark theme"> | <img src="docs/screenshots/after/profile.webp" width="200" alt="Profile page without an account"> |
 
-Before-and-after captures of the redesign are in [`docs/screenshots/`](docs/screenshots/).
+Captures from before the redesign are in [`docs/screenshots/before/`](docs/screenshots/before/).
 
 ## Features
 - **No account needed.** Browse, search, keep a list and favorites on the phone. Sign in later and they move into the account.
