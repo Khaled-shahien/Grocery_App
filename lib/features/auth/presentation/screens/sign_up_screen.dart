@@ -11,6 +11,7 @@ import 'package:grocery_app/core/presentation/submission_state.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
 import 'package:grocery_app/core/utils/validators.dart';
 import 'package:grocery_app/core/widgets/form_fields.dart';
+import 'package:grocery_app/core/widgets/snack_bars.dart';
 import 'package:grocery_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:grocery_app/features/auth/presentation/auth_cubits.dart';
 import 'package:grocery_app/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -54,7 +55,7 @@ class _SignUpViewState extends State<_SignUpView> {
   }
 
   void _submit() {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     TextInput.finishAutofillContext();
     unawaited(
@@ -78,7 +79,7 @@ class _SignUpViewState extends State<_SignUpView> {
           case SubmissionStatus.success:
             context.go(AppRoutes.welcome);
           case SubmissionStatus.failure:
-            showFailureSnackBar(context, state.failure!.message(l10n));
+            showSnackBar(context, state.failure!.message(l10n));
           case SubmissionStatus.idle || SubmissionStatus.submitting:
             break;
         }
@@ -107,6 +108,7 @@ class _SignUpViewState extends State<_SignUpView> {
         return AuthScaffold(
           title: l10n.signUpTitle,
           subtitle: l10n.signUpSubtitle,
+          showBackButton: Navigator.of(context).canPop(),
           child: AutofillGroup(
             child: Form(
               key: _formKey,
@@ -170,7 +172,7 @@ class _SignUpViewState extends State<_SignUpView> {
                   AuthSwitchPrompt(
                     prompt: l10n.haveAccountPrompt,
                     action: l10n.signInLink,
-                    onPressed: () => context.go(AppRoutes.login),
+                    onPressed: () => context.pushReplacement(AppRoutes.login),
                   ),
                 ],
               ),

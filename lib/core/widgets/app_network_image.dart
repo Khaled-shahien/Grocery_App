@@ -13,6 +13,7 @@ class AppNetworkImage extends StatelessWidget {
     required this.url,
     this.fit = BoxFit.cover,
     this.semanticLabel,
+    this.fallback,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class AppNetworkImage extends StatelessWidget {
 
   /// Null marks the image as decorative (excluded from semantics).
   final String? semanticLabel;
+
+  /// Shown when the image cannot be loaded.
+  final Widget? fallback;
 
   /// Replaces the network image in widget and golden tests, where the disk
   /// cache plugins are not available.
@@ -48,15 +52,17 @@ class AppNetworkImage extends StatelessWidget {
               memCacheWidth: cacheWidth,
               fadeInDuration: const Duration(milliseconds: 150),
               placeholder: (_, _) => const SkeletonBox(radius: 0),
-              errorWidget: (context, _, _) => ColoredBox(
-                color: context.colorScheme.surfaceContainerHighest,
-                child: Center(
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: context.colorScheme.onSurfaceVariant,
+              errorWidget: (context, _, _) =>
+                  fallback ??
+                  ColoredBox(
+                    color: context.colorScheme.surfaceContainerHighest,
+                    child: Center(
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
-                ),
-              ),
             );
         return semanticLabel == null
             ? ExcludeSemantics(child: image)

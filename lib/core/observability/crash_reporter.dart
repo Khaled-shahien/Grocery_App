@@ -10,8 +10,6 @@ abstract interface class CrashReporter {
     String? reason,
   });
 
-  Future<void> setUserId(String? userId);
-
   Future<void> setCollectionEnabled({required bool enabled});
 }
 
@@ -33,9 +31,6 @@ class DebugCrashReporter implements CrashReporter {
       );
     }
   }
-
-  @override
-  Future<void> setUserId(String? userId) async {}
 
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async {}

@@ -45,9 +45,14 @@ class _ProfileView extends StatelessWidget {
       return;
     }
     if (submission.status != SubmissionStatus.success) return;
-    final email = context.read<SessionCubit>().state.user?.email ?? '';
+    final user = context.read<SessionCubit>().state.user;
     final message = switch (state.action) {
-      AccountAction.resendVerification => l10n.verificationSent(email),
+      AccountAction.resendVerification => l10n.verificationSent(
+        user?.email ?? '',
+      ),
+      // When it is verified, the badge above says so.
+      AccountAction.refreshVerification when !(user?.emailVerified ?? true) =>
+        l10n.stillNotVerified,
       AccountAction.updateName => l10n.nameUpdated,
       AccountAction.deleteAccount => l10n.accountDeleted,
       _ => null,
@@ -61,6 +66,9 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
+    final signedIn = context.select<SessionCubit, bool>(
+      (cubit) => cubit.state.uid != null,
+    );
     return BlocListener<AccountCubit, AccountState>(
       listenWhen: (previous, current) =>
           previous.submission != current.submission,
@@ -71,9 +79,11 @@ class _ProfileView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: spacing.maxContentWidth),
             child: ListView(
+              // Back at the top when the account changes: that is the news.
+              key: ValueKey(signedIn),
               padding: EdgeInsets.only(bottom: spacing.xxl),
               children: [
-                const _ProfileHeader(),
+                if (signedIn) const _ProfileHeader() else const _GuestHeader(),
                 _SectionTitle(l10n.settingsSection),
                 const _LanguageTile(),
                 const _ThemeTile(),
@@ -85,9 +95,11 @@ class _ProfileView extends StatelessWidget {
                   onTap: () => _openPrivacyPolicy(context),
                 ),
                 const _AboutTile(),
-                _SectionTitle(l10n.accountSection),
-                const _SignOutTile(),
-                const _DeleteAccountTile(),
+                if (signedIn) ...[
+                  _SectionTitle(l10n.accountSection),
+                  const _SignOutTile(),
+                  const _DeleteAccountTile(),
+                ],
               ],
             ),
           ),
@@ -128,6 +140,53 @@ class _SectionTitle extends StatelessWidget {
           style: context.textTheme.labelLarge?.copyWith(
             color: context.colorScheme.primary,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// For someone without an account: what they have, and what an account adds.
+class _GuestHeader extends StatelessWidget {
+  const _GuestHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    return Padding(
+      padding: EdgeInsets.all(spacing.lg),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsets.all(spacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.guestTitle,
+                style: context.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: spacing.xs),
+              Text(
+                l10n.guestBody,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: spacing.lg),
+              FilledButton(
+                onPressed: () => context.push(AppRoutes.signUp),
+                child: Text(l10n.createAccountLink),
+              ),
+              SizedBox(height: spacing.sm),
+              OutlinedButton(
+                onPressed: () => context.push(AppRoutes.login),
+                child: Text(l10n.onboardingHaveAccount),
+              ),
+            ],
           ),
         ),
       ),
@@ -184,7 +243,9 @@ class _ProfileHeader extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          user?.email ?? '',
+                          // Breaks after the @ when it needs a second line.
+                          (user?.email ?? '').replaceFirst('@', '@\u200B'),
+                          semanticsLabel: user?.email,
                           style: context.textTheme.bodyMedium?.copyWith(
                             color: context.colorScheme.onSurfaceVariant,
                           ),
@@ -230,7 +291,8 @@ class _ProfileHeader extends StatelessWidget {
                     : colors.warningContainer,
                 side: BorderSide.none,
               ),
-              if (!verified)
+              if (!verified) ...[
+                SizedBox(height: spacing.sm),
                 Wrap(
                   spacing: spacing.sm,
                   children: [
@@ -248,6 +310,7 @@ class _ProfileHeader extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
             ],
           ),
         ),
@@ -501,6 +564,7 @@ class _SignOutTile extends StatelessWidget {
       title: Text(l10n.signOut),
       onTap: () async {
         final cubit = context.read<AccountCubit>();
+        final messenger = ScaffoldMessenger.of(context);
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -518,8 +582,10 @@ class _SignOutTile extends StatelessWidget {
             ],
           ),
         );
-        // The router reacts to the session and shows the login screen.
-        if (confirmed ?? false) await cubit.signOut();
+        if (!(confirmed ?? false)) return;
+        // An "Undo" on screen belongs to the lists of this account.
+        messenger.clearSnackBars();
+        await cubit.signOut();
       },
     );
   }

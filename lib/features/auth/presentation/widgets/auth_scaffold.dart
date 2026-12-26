@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
 
 /// Shared layout for auth screens: decorative header image and a
@@ -13,7 +14,7 @@ class AuthScaffold extends StatelessWidget {
     super.key,
   });
 
-  static const headerImage = 'assets/images/healthy_food_bowl_1.png';
+  static const headerImage = 'assets/images/healthy_food_bowl_1.webp';
 
   final String title;
   final String? subtitle;
@@ -29,7 +30,22 @@ class AuthScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: showBackButton
-          ? AppBar(backgroundColor: Colors.transparent)
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              // White icons on the shade at the top of the photo.
+              systemOverlayStyle: showHeader
+                  ? SystemUiOverlayStyle.light
+                  : null,
+              leading: Padding(
+                padding: EdgeInsets.all(spacing.xs),
+                child: BackButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: context.colorScheme.surface,
+                    foregroundColor: context.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            )
           : null,
       extendBodyBehindAppBar: true,
       body: CustomScrollView(
@@ -37,14 +53,16 @@ class AuthScaffold extends StatelessWidget {
           if (showHeader)
             SliverToBoxAdapter(
               child: ExcludeSemantics(
-                child: Image.asset(
-                  headerImage,
-                  height: size.height * 0.28,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  cacheWidth:
-                      (size.width * MediaQuery.devicePixelRatioOf(context))
-                          .round(),
+                child: _Shaded(
+                  child: Image.asset(
+                    headerImage,
+                    height: size.height * 0.28,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    cacheWidth:
+                        (size.width * MediaQuery.devicePixelRatioOf(context))
+                            .round(),
+                  ),
                 ),
               ),
             ),
@@ -99,6 +117,28 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
+/// Darkens the top of a photo, so that the clock and the battery stay readable.
+class _Shaded extends StatelessWidget {
+  const _Shaded({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.center,
+          colors: [Color(0xB3000000), Color(0x00000000)],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 /// "Don't have an account? [Create account]" row that wraps at large text.
 class AuthSwitchPrompt extends StatelessWidget {
   const AuthSwitchPrompt({
@@ -123,10 +163,4 @@ class AuthSwitchPrompt extends StatelessWidget {
       ],
     );
   }
-}
-
-void showFailureSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
 }

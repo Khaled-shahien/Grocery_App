@@ -1,62 +1,48 @@
 import 'package:grocery_app/core/error/failure_mapper.dart';
 import 'package:grocery_app/core/error/result.dart';
+import 'package:grocery_app/core/storage/cached_fetch.dart';
+import 'package:grocery_app/core/storage/json_store.dart';
 import 'package:grocery_app/features/home/data/api/home_api.dart';
+import 'package:grocery_app/features/home/data/dtos/home_dtos.dart';
 import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
 import 'package:grocery_app/features/home/domain/repositories/home_repository.dart';
 
-/// Loads both home endpoints in parallel and caches the feed for [ttl].
+/// The deals on the home page, in memory and on the phone (see
+/// [CachedFetch]).
 class HomeRepositoryImpl implements HomeRepository {
   HomeRepositoryImpl({
     required HomeApi api,
     required FailureMapper failureMapper,
-    this.ttl = const Duration(minutes: 10),
+    required JsonStore store,
     DateTime Function()? clock,
   }) : _api = api,
-       _failureMapper = failureMapper,
-       _clock = clock ?? DateTime.now;
+       _failureMapper = failureMapper {
+    _cache = CachedFetch(
+      fetch: _fetch,
+      store: store,
+      storageKey: storageKey,
+      fromJson: (json) =>
+          HomeFeed(deals: TrendingDealsResponseDto.fromJson(json).deals),
+      toJson: (feed) => TrendingDealsResponseDto(feed.deals).toJson(),
+      clock: clock,
+    );
+  }
+
+  static const storageKey = 'home.v1';
 
   final HomeApi _api;
   final FailureMapper _failureMapper;
-  final Duration ttl;
-  final DateTime Function() _clock;
-
-  HomeFeed? _cached;
-  DateTime? _cachedAt;
-  Future<Result<HomeFeed>>? _inFlight;
+  late final CachedFetch<HomeFeed> _cache;
 
   @override
-  Future<Result<HomeFeed>> getFeed({bool forceRefresh = false}) {
-    final cached = _cached;
-    final cachedAt = _cachedAt;
-    if (!forceRefresh &&
-        cached != null &&
-        cachedAt != null &&
-        _clock().difference(cachedAt) < ttl) {
-      return Future.value(Success(cached));
-    }
-    return _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
-  }
+  HomeFeed? get saved => _cache.saved;
 
-  Future<Result<HomeFeed>> _fetch() async {
-    final result = await _failureMapper.guard(() async {
-      final (recommended, deals) = await (
-        _api.getRecommended(),
-        _api.getTrendingDeals(),
-      ).wait;
-      return HomeFeed(
-        recommended: recommended.firstOrNull?.items ?? const [],
-        deals: deals.firstOrNull?.deals ?? const [],
-      );
-    }, reason: 'home feed fetch');
+  @override
+  Future<Result<HomeFeed>> getFeed({bool forceRefresh = false}) =>
+      _cache.get(forceRefresh: forceRefresh);
 
-    switch (result) {
-      case Success(:final value):
-        _cached = value;
-        _cachedAt = _clock();
-        return result;
-      case Err():
-        final stale = _cached;
-        return stale != null ? Success(stale) : result;
-    }
-  }
+  Future<Result<HomeFeed>> _fetch() => _failureMapper.guard(() async {
+    final deals = await _api.getTrendingDeals();
+    return HomeFeed(deals: deals.firstOrNull?.deals ?? const []);
+  }, reason: 'home feed fetch');
 }

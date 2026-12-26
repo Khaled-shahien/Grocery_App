@@ -1,18 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:grocery_app/app/router/app_routes.dart';
 import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/presentation/load_state.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
-import 'package:grocery_app/core/widgets/app_network_image.dart';
 import 'package:grocery_app/core/widgets/section_header.dart';
 import 'package:grocery_app/core/widgets/state_views.dart';
 import 'package:grocery_app/features/auth/presentation/session/session_cubit.dart';
+import 'package:grocery_app/features/cart/domain/entities/shopping_list.dart';
+import 'package:grocery_app/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:grocery_app/features/catalog/domain/entities/catalog.dart';
+import 'package:grocery_app/features/catalog/domain/entities/product.dart';
+import 'package:grocery_app/features/catalog/domain/product_query.dart';
 import 'package:grocery_app/features/catalog/presentation/cubit/catalog_cubits.dart';
+import 'package:grocery_app/features/catalog/presentation/latest_products.dart';
 import 'package:grocery_app/features/catalog/presentation/widgets/category_widgets.dart';
 import 'package:grocery_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
@@ -29,7 +34,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _dealsPreviewCount = 4;
+  static const _previewCount = 4;
 
   @override
   void initState() {
@@ -55,89 +60,191 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final home = context.watch<HomeCubit>().state;
+    final catalog = context.watch<CatalogCubit>().state;
+    // Each part loads and fails on its own; only when both are missing is
+    // there nothing to show.
+    final nothing =
+        !home.hasData &&
+        !catalog.hasData &&
+        home.status == LoadStatus.failure &&
+        catalog.status == LoadStatus.failure;
+
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        edgeOffset: MediaQuery.paddingOf(context).top,
+        child: CustomScrollView(
+          slivers: [
+            const _StatusBarStrip(),
+            SliverToBoxAdapter(child: _Header(greeting: _greeting(l10n))),
+            const SliverToBoxAdapter(child: _ListCard()),
+            if (nothing)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: ErrorView(failure: catalog.failure!, onRetry: _refresh),
+              )
+            else ...[
+              ..._categories(l10n, catalog),
+              ..._deals(l10n, home),
+              if (catalog.data case final data?)
+                ..._topRated(l10n, data.allProducts),
+              SliverToBoxAdapter(child: SizedBox(height: context.spacing.lg)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _categories(AppLocalizations l10n, LoadState<Catalog> catalog) {
     final spacing = context.spacing;
+    final categories = catalog.data?.categories;
+    if (categories == null && catalog.status == LoadStatus.failure) {
+      return [
+        SliverToBoxAdapter(
+          child: RetryCard(
+            message: catalog.failure!.message(l10n),
+            onRetry: context.read<CatalogCubit>().retry,
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          title: l10n.categoriesTitle,
+          onSeeAll: () => context.go(AppRoutes.categories),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: SizedBox(
+          height: CategoryShortcut.heightOf(context),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: spacing.lg),
+            itemCount: categories?.length ?? 5,
+            separatorBuilder: (_, _) => SizedBox(width: spacing.sm),
+            itemBuilder: (context, index) => categories == null
+                ? SkeletonBox(
+                    width: CategoryShortcut.widthOf(context),
+                    radius: spacing.radiusLg,
+                  )
+                : CategoryShortcut(category: categories[index]),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _deals(AppLocalizations l10n, LoadState<HomeFeed> home) {
+    final deals = home.data?.deals;
+    if (deals != null && deals.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          title: l10n.trendingDealsTitle,
+          onSeeAll: deals == null || deals.length <= _previewCount
+              ? null
+              : () => context.push(AppRoutes.deals),
+        ),
+      ),
+      if (deals != null)
+        SliverProductGrid.preview(products: deals)
+      else if (home.status == LoadStatus.failure)
+        SliverToBoxAdapter(
+          child: RetryCard(
+            message: l10n.dealsLoadError,
+            onRetry: context.read<HomeCubit>().retry,
+          ),
+        )
+      else
+        const SliverToBoxAdapter(
+          child: SizedBox(
+            height: 560,
+            child: ProductGridSkeleton(itemCount: _previewCount),
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _topRated(AppLocalizations l10n, List<Product> products) {
+    final rated = queryProducts([
+      for (final product in products)
+        if (product.rating != null) product,
+    ], sort: ProductSort.rating);
+    if (rated.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(child: SectionHeader(title: l10n.topRatedTitle)),
+      SliverProductGrid.preview(products: rated),
+    ];
+  }
+}
+
+/// Keeps the color of the header behind the clock and the battery, so that the
+/// page does not scroll through them.
+class _StatusBarStrip extends StatelessWidget {
+  const _StatusBarStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return SliverAppBar(
+      pinned: true,
+      toolbarHeight: 0,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      backgroundColor: scheme.primaryContainer,
+      systemOverlayStyle: scheme.brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+    );
+  }
+}
+
+/// Greeting and search on the brand color, up to the top of the screen.
+class _Header extends StatelessWidget {
+  const _Header({required this.greeting});
+
+  final String greeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final scheme = context.colorScheme;
     final name = context.select<SessionCubit, String>(
       (cubit) => cubit.state.displayName,
     );
-    final home = context.watch<HomeCubit>().state;
-    final catalog = context.watch<CatalogCubit>().state;
-
-    return Scaffold(
-      body: SafeArea(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(spacing.radiusXl),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
         bottom: false,
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    spacing.lg,
-                    spacing.lg,
-                    spacing.lg,
-                    spacing.sm,
-                  ),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      name.isEmpty
-                          ? _greeting(l10n)
-                          : l10n.greetingWithName(_greeting(l10n), name),
-                      style: context.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+        child: Padding(
+          padding: EdgeInsets.all(spacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  name.isEmpty
+                      ? greeting
+                      : l10n.greetingWithName(greeting, name),
+                  style: context.textTheme.headlineSmall?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: spacing.lg),
-                  child: _SearchEntry(label: l10n.searchHint),
-                ),
-              ),
-              if (home.data == null && home.status == LoadStatus.failure)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: ErrorView(
-                    failure: home.failure!,
-                    onRetry: context.read<HomeCubit>().retry,
-                  ),
-                )
-              else ...[
-                SliverToBoxAdapter(
-                  child: SectionHeader(title: l10n.recommendedTitle),
-                ),
-                SliverToBoxAdapter(
-                  child: _RecommendedCarousel(items: home.data?.recommended),
-                ),
-                SliverToBoxAdapter(
-                  child: SectionHeader(
-                    title: l10n.categoriesTitle,
-                    onSeeAll: () => context.go(AppRoutes.categories),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: _CategoryStrip(categories: catalog.data?.categories),
-                ),
-                SliverToBoxAdapter(
-                  child: SectionHeader(
-                    title: l10n.trendingDealsTitle,
-                    onSeeAll: () => context.push(AppRoutes.deals),
-                  ),
-                ),
-                if (home.data case final feed?)
-                  SliverProductGrid(
-                    products: feed.deals.take(_dealsPreviewCount).toList(),
-                  )
-                else
-                  const SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 560,
-                      child: ProductGridSkeleton(itemCount: 4),
-                    ),
-                  ),
-              ],
+              SizedBox(height: spacing.md),
+              _SearchEntry(label: l10n.searchHint),
             ],
           ),
         ),
@@ -161,7 +268,7 @@ class _SearchEntry extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: scheme.surfaceContainerHighest,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(spacing.radiusXl),
         child: InkWell(
           borderRadius: BorderRadius.circular(spacing.radiusXl),
@@ -169,7 +276,10 @@ class _SearchEntry extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: spacing.minTapTarget),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing.lg),
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.lg,
+                vertical: spacing.sm,
+              ),
               child: Row(
                 children: [
                   Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
@@ -192,118 +302,49 @@ class _SearchEntry extends StatelessWidget {
   }
 }
 
-class _RecommendedCarousel extends StatelessWidget {
-  const _RecommendedCarousel({required this.items});
-
-  /// Null while loading.
-  final List<RecommendedItem>? items;
+/// How the shopping list stands, one tap away. Not there while it is empty.
+class _ListCard extends StatelessWidget {
+  const _ListCard();
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<CartCubit>().state;
+    if (state.cart.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final spacing = context.spacing;
-    final height =
-        140 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-    final items = this.items;
-    if (items != null && items.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: spacing.lg),
-        itemCount: items?.length ?? 3,
-        separatorBuilder: (_, _) => SizedBox(width: spacing.md),
-        itemBuilder: (context, index) {
-          if (items == null) {
-            return SkeletonBox(width: 220, radius: spacing.radiusLg);
-          }
-          return _RecommendedCard(item: items[index]);
-        },
-      ),
+    final latest = watchLatestProducts(context);
+    final list = ShoppingList.of(
+      state.cart,
+      ticked: state.ticked,
+      productOf: (id) => latest[id],
     );
-  }
-}
-
-class _RecommendedCard extends StatelessWidget {
-  const _RecommendedCard({required this.item});
-
-  final RecommendedItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.spacing;
-    return SizedBox(
-      width: 220,
+    final progress = list.picked.isEmpty
+        ? l10n.productCount(list.lineCount)
+        : list.isComplete
+        ? l10n.cartAllPicked
+        : l10n.cartPicked(list.picked.length, list.lineCount);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(spacing.lg, spacing.lg, spacing.lg, 0),
       child: Card(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppNetworkImage(url: item.imageUrl),
-            // Scrim keeps the white text readable on any photo (AA).
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0xCC000000)],
-                  stops: [0.35, 1],
-                ),
-              ),
+        child: ListTile(
+          contentPadding: EdgeInsetsDirectional.only(
+            start: spacing.lg,
+            end: spacing.md,
+          ),
+          leading: Icon(
+            Icons.checklist_rounded,
+            color: context.colorScheme.primary,
+          ),
+          title: Text(l10n.yourListTitle),
+          subtitle: Text(
+            l10n.yourListSummary(
+              progress,
+              list.total.format(context.languageCode),
             ),
-            PositionedDirectional(
-              start: spacing.md,
-              end: spacing.md,
-              bottom: spacing.md,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (item.description != null)
-                    Text(
-                      item.description!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+          ),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.go(AppRoutes.cart),
         ),
-      ),
-    );
-  }
-}
-
-class _CategoryStrip extends StatelessWidget {
-  const _CategoryStrip({required this.categories});
-
-  final List<Category>? categories;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.spacing;
-    final categories = this.categories;
-    return SizedBox(
-      height: 56 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: spacing.lg),
-        itemCount: categories?.length ?? 5,
-        separatorBuilder: (_, _) => SizedBox(width: spacing.sm),
-        itemBuilder: (context, index) => categories == null
-            ? SkeletonBox(width: 110, radius: spacing.radiusSm)
-            : Center(child: CategoryChip(category: categories[index])),
       ),
     );
   }

@@ -17,6 +17,7 @@ import 'package:grocery_app/core/config/firebase/firebase_options_for_flavor.dar
 import 'package:grocery_app/core/observability/firebase_observability.dart';
 import 'package:grocery_app/core/security/app_check.dart';
 import 'package:grocery_app/core/storage/app_preferences.dart';
+import 'package:grocery_app/core/storage/json_store.dart';
 import 'package:grocery_app/features/app_status/data/remote_config_app_status_repository.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -89,8 +90,9 @@ Future<void> bootstrap() async {
   );
 
   // Independent platform work runs concurrently; none of it hits the network.
-  final (preferences, packageInfo, _, _) = await (
+  final (preferences, store, packageInfo, _, _) = await (
     AppPreferences.create(),
+    JsonStore.create(),
     PackageInfo.fromPlatform(),
     _useEmulator
         ? Future<void>.value()
@@ -105,6 +107,7 @@ Future<void> bootstrap() async {
       buildNumber: packageInfo.buildNumber,
     ),
     preferences: preferences,
+    store: store,
     crashReporter: crashReporter,
     analytics: FirebaseAnalyticsService(FirebaseAnalytics.instance),
     auth: auth,

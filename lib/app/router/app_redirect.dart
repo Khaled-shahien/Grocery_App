@@ -6,8 +6,9 @@ import 'package:grocery_app/features/auth/presentation/session/session_cubit.dar
 /// whenever the session, settings or app status change.
 ///
 /// Order: blocking app states (force update / maintenance) → session not yet
-/// known → onboarding → signed-out guard → signed-in users leave auth
-/// screens. Deep links survive the detour through `?from=`.
+/// known → onboarding → signed-in users leave auth screens. Nothing needs an
+/// account: without one, the cart and the favorites live on the phone. Deep
+/// links survive the detour through `?from=`.
 String? resolveRedirect({
   required Uri uri,
   required SessionStatus session,
@@ -42,19 +43,17 @@ String? resolveRedirect({
             ? null
             : AppRoutes.onboarding;
       }
-      final staysPublic =
-          AppRoutes.publicRoutes.contains(path) &&
-          path != AppRoutes.splash &&
-          path != AppRoutes.onboarding &&
-          !leavingBlockingScreen;
-      if (staysPublic) return null;
-      final destination =
-          path == AppRoutes.splash ||
-              path == AppRoutes.onboarding ||
-              leavingBlockingScreen
-          ? from
-          : _target(uri);
-      return _withFrom(AppRoutes.login, destination);
+      if (path == AppRoutes.splash ||
+          path == AppRoutes.onboarding ||
+          leavingBlockingScreen) {
+        return from ?? AppRoutes.home;
+      }
+      // Greets a new account by name. Right after sign-up the session can be
+      // a moment behind; the sign-in page passes on once it arrives.
+      if (path == AppRoutes.welcome) {
+        return _withFrom(AppRoutes.login, _target(uri));
+      }
+      return null;
 
     case SessionStatus.authenticated:
       if (AppRoutes.signedOutOnlyRoutes.contains(path) ||

@@ -31,9 +31,13 @@ class LoadState<T> extends Equatable {
   List<Object?> get props => [status, data, failure, isRefreshing];
 }
 
-/// Loads a value once and supports pull-to-refresh.
+/// Loads a value once and supports pull-to-refresh. Data kept from the last
+/// visit is shown at once, while the new data loads.
 abstract class LoadCubit<T> extends Cubit<LoadState<T>> {
   LoadCubit() : super(LoadState<T>());
+
+  /// Data kept on the phone from the last visit, if there is any.
+  T? get saved => null;
 
   Future<Result<T>> fetch({required bool forceRefresh});
 
@@ -43,16 +47,23 @@ abstract class LoadCubit<T> extends Cubit<LoadState<T>> {
     await _load(forceRefresh: false);
   }
 
+  /// Loads again only when the data has become old. For when the app comes
+  /// back to the front.
+  Future<void> revalidate() async {
+    if (!state.hasData) return;
+    await _load(forceRefresh: false);
+  }
+
   Future<void> refresh() => _load(forceRefresh: true);
 
   Future<void> retry() => _load(forceRefresh: true);
 
   Future<void> _load({required bool forceRefresh}) async {
     if (state.isRefreshing) return;
-    final previous = state.data;
+    final previous = state.data ?? saved;
     emit(
       LoadState(
-        status: previous == null ? LoadStatus.loading : state.status,
+        status: previous == null ? LoadStatus.loading : LoadStatus.success,
         data: previous,
         isRefreshing: previous != null,
       ),

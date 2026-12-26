@@ -8,8 +8,8 @@ import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
 import 'package:grocery_app/features/settings/settings_cubit.dart';
 
-/// First-launch introduction. Skippable from any page; both exits mark it
-/// as seen (previously only "Login" did, audit M-05).
+/// First-launch introduction: what the app does, and that it needs no
+/// account. Skippable from any page; every exit marks it as seen.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -23,8 +23,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const _images = [
     'assets/images/girl_with_grocery_bag.png',
-    'assets/images/vegetable_basket.png',
-    'assets/images/delivery_scooter.png',
+    'assets/images/vegetable_basket.webp',
   ];
 
   @override
@@ -33,9 +32,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finish(String route) async {
+  /// Opens the app, with the sign-in page on top for [signIn], so that Back
+  /// leads into the app from there.
+  Future<void> _finish({bool signIn = false}) async {
+    // This page can be gone once the introduction counts as seen.
+    final router = GoRouter.of(context);
     await context.read<SettingsCubit>().completeOnboarding();
-    if (mounted) context.go(route);
+    router.go(AppRoutes.home);
+    if (signIn) unawaited(router.push(AppRoutes.login));
   }
 
   @override
@@ -45,7 +49,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final pages = [
       (l10n.onboarding1Title, l10n.onboarding1Body),
       (l10n.onboarding2Title, l10n.onboarding2Body),
-      (l10n.onboarding3Title, l10n.onboarding3Body),
     ];
     final isLast = _page == pages.length - 1;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -57,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
-                onPressed: () => _finish(AppRoutes.login),
+                onPressed: _finish,
                 child: Text(l10n.onboardingSkip),
               ),
             ),
@@ -90,13 +93,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           FilledButton(
-                            onPressed: () => _finish(AppRoutes.signUp),
-                            child: Text(l10n.createAccountLink),
+                            onPressed: _finish,
+                            child: Text(l10n.startShopping),
                           ),
-                          SizedBox(height: spacing.md),
-                          OutlinedButton(
-                            onPressed: () => _finish(AppRoutes.login),
-                            child: Text(l10n.signInButton),
+                          SizedBox(height: spacing.sm),
+                          TextButton(
+                            onPressed: () => _finish(signIn: true),
+                            child: Text(l10n.onboardingHaveAccount),
                           ),
                         ],
                       )

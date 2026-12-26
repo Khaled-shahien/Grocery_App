@@ -26,12 +26,19 @@ Product product(
   );
 }
 
-CartItem cartItem(String id, {int quantity = 1, int priceMinor = 2500}) {
+CartItem cartItem(
+  String id, {
+  int quantity = 1,
+  int priceMinor = 2500,
+  String? name,
+}) {
   return CartItem.fromProduct(
-    product(id, priceMinor: priceMinor),
+    product(id, name: name, priceMinor: priceMinor),
     quantity: quantity,
   );
 }
+
+Cart cart(List<CartItem> items) => Cart(items);
 
 Catalog catalog(Map<String, List<Product>> byCategory) =>
     Catalog(productsByCategory: byCategory);

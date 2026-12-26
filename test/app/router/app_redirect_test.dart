@@ -63,18 +63,33 @@ void main() {
       }
     });
 
-    test('protected routes go to login and remember the target', () {
-      expect(redirect(AppRoutes.cart, session: out), '/login?from=%2Fcart');
-      expect(redirect(AppRoutes.home, session: out), AppRoutes.login);
+    test('the whole app is open without an account', () {
+      for (final route in [
+        AppRoutes.home,
+        AppRoutes.categories,
+        AppRoutes.favorites,
+        AppRoutes.cart,
+        AppRoutes.profile,
+        AppRoutes.search,
+        '/product/p1',
+      ]) {
+        expect(redirect(route, session: out), isNull, reason: route);
+      }
     });
 
-    test('splash and onboarding forward to login (with pending deep link)', () {
-      expect(redirect(AppRoutes.splash, session: out), AppRoutes.login);
-      expect(redirect(AppRoutes.onboarding, session: out), AppRoutes.login);
+    test('splash and onboarding lead into the app or to the deep link', () {
+      expect(redirect(AppRoutes.splash, session: out), AppRoutes.home);
+      expect(redirect(AppRoutes.onboarding, session: out), AppRoutes.home);
       expect(
         redirect('/splash?from=%2Fproduct%2Fp1', session: out),
-        '/login?from=%2Fproduct%2Fp1',
+        '/product/p1',
       );
+    });
+
+    test('the greeting after sign-up waits for the session', () {
+      final waiting = redirect(AppRoutes.welcome, session: out);
+      expect(waiting, '/login?from=%2Fwelcome');
+      expect(redirect(waiting!), AppRoutes.welcome);
     });
   });
 
@@ -135,7 +150,7 @@ void main() {
       expect(redirect(AppRoutes.maintenance), AppRoutes.home);
       expect(
         redirect(AppRoutes.maintenance, session: SessionStatus.unauthenticated),
-        AppRoutes.login,
+        AppRoutes.home,
       );
     });
   });

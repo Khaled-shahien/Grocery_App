@@ -161,8 +161,20 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. Showing saved data.'**
+  /// **'You\'re offline.'**
   String get offlineBanner;
+
+  /// No description provided for @offlineBannerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Prices are from the last update.'**
+  String get offlineBannerSaved;
+
+  /// No description provided for @refreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t refresh the products. You\'re seeing the ones from before.'**
+  String get refreshFailed;
 
   /// No description provided for @errorNetwork.
   ///
@@ -311,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to continue shopping'**
+  /// **'Your cart and favorites, on every phone.'**
   String get signInSubtitle;
 
   /// No description provided for @emailLabel.
@@ -371,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Fresh groceries, saved to your account.'**
+  /// **'Your cart and favorites, on every phone.'**
   String get signUpSubtitle;
 
   /// No description provided for @firstNameLabel.
@@ -409,6 +421,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signInLink;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get continueAsGuest;
 
   /// No description provided for @forgotPasswordTitle.
   ///
@@ -470,47 +488,35 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get onboardingNext;
 
-  /// No description provided for @onboardingGetStarted.
+  /// No description provided for @onboardingHaveAccount.
   ///
   /// In en, this message translates to:
-  /// **'Get started'**
-  String get onboardingGetStarted;
+  /// **'I have an account'**
+  String get onboardingHaveAccount;
 
   /// No description provided for @onboarding1Title.
   ///
   /// In en, this message translates to:
-  /// **'Fresh groceries, every day'**
+  /// **'Everything for your kitchen'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding1Body.
   ///
   /// In en, this message translates to:
-  /// **'Fruits, vegetables and dairy, picked fresh for you.'**
+  /// **'Fruit, vegetables, dairy, bread and more, with the price of each.'**
   String get onboarding1Body;
 
   /// No description provided for @onboarding2Title.
   ///
   /// In en, this message translates to:
-  /// **'Fresh, hygienic and natural'**
+  /// **'A list that follows the shop'**
   String get onboarding2Title;
 
   /// No description provided for @onboarding2Body.
   ///
   /// In en, this message translates to:
-  /// **'Grocery shopping made simple.'**
+  /// **'Add what you need, then tick it off while you shop. No account needed.'**
   String get onboarding2Body;
-
-  /// No description provided for @onboarding3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Save it, shop it, repeat'**
-  String get onboarding3Title;
-
-  /// No description provided for @onboarding3Body.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep your favorites and build your cart in seconds.'**
-  String get onboarding3Body;
 
   /// No description provided for @onboardingPageLabel.
   ///
@@ -578,12 +584,6 @@ abstract class AppLocalizations {
   /// **'Search products'**
   String get searchHint;
 
-  /// No description provided for @recommendedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended for you'**
-  String get recommendedTitle;
-
   /// No description provided for @categoriesTitle.
   ///
   /// In en, this message translates to:
@@ -595,6 +595,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trending deals'**
   String get trendingDealsTitle;
+
+  /// No description provided for @topRatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get topRatedTitle;
+
+  /// No description provided for @yourListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shopping list'**
+  String get yourListTitle;
+
+  /// No description provided for @yourListSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} · {total}'**
+  String yourListSummary(String items, String total);
+
+  /// No description provided for @dealsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the deals.'**
+  String get dealsLoadError;
 
   /// No description provided for @productCount.
   ///
@@ -680,6 +704,12 @@ abstract class AppLocalizations {
   /// **'No products match \"{query}\".'**
   String searchNoResults(String query);
 
+  /// No description provided for @searchShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all products'**
+  String get searchShowAll;
+
   /// No description provided for @clearSearch.
   ///
   /// In en, this message translates to:
@@ -734,29 +764,29 @@ abstract class AppLocalizations {
   /// **'Add to cart'**
   String get addToCart;
 
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
   /// No description provided for @addToCartSemantic.
   ///
   /// In en, this message translates to:
   /// **'Add {name} to cart'**
   String addToCartSemantic(String name);
 
-  /// No description provided for @addedToCart.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} added to cart'**
-  String addedToCart(String name);
-
   /// No description provided for @addToFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Add to favorites'**
-  String get addToFavorites;
+  /// **'Add {name} to favorites'**
+  String addToFavorites(String name);
 
   /// No description provided for @removeFromFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Remove from favorites'**
-  String get removeFromFavorites;
+  /// **'Remove {name} from favorites'**
+  String removeFromFavorites(String name);
 
   /// No description provided for @ratingLabel.
   ///
@@ -782,23 +812,11 @@ abstract class AppLocalizations {
   /// **'per {unit}'**
   String perUnit(String unit);
 
-  /// No description provided for @productNotFound.
+  /// No description provided for @unitKg.
   ///
   /// In en, this message translates to:
-  /// **'This product is no longer available.'**
-  String get productNotFound;
-
-  /// No description provided for @inCartQuantity.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} in cart'**
-  String inCartQuantity(int count);
-
-  /// No description provided for @viewCart.
-  ///
-  /// In en, this message translates to:
-  /// **'View cart'**
-  String get viewCart;
+  /// **'kg'**
+  String get unitKg;
 
   /// No description provided for @cartTitle.
   ///
@@ -815,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Add products you love and they\'ll show up here.'**
+  /// **'Add what you need and it turns into your shopping list.'**
   String get cartEmptyBody;
 
   /// No description provided for @browseProducts.
@@ -824,35 +842,77 @@ abstract class AppLocalizations {
   /// **'Browse products'**
   String get browseProducts;
 
-  /// No description provided for @subtotal.
+  /// No description provided for @total.
   ///
   /// In en, this message translates to:
-  /// **'Subtotal'**
-  String get subtotal;
+  /// **'Total'**
+  String get total;
 
-  /// No description provided for @cartItemCount.
+  /// No description provided for @cartPicked.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String cartItemCount(int count);
+  /// **'{picked} of {total} picked'**
+  String cartPicked(int picked, int total);
 
-  /// No description provided for @checkout.
+  /// No description provided for @cartAllPicked.
   ///
   /// In en, this message translates to:
-  /// **'Checkout'**
-  String get checkout;
+  /// **'Everything is in your basket'**
+  String get cartAllPicked;
 
-  /// No description provided for @checkoutUnavailableTitle.
+  /// No description provided for @cartInBasket.
   ///
   /// In en, this message translates to:
-  /// **'Checkout is coming soon'**
-  String get checkoutUnavailableTitle;
+  /// **'In your basket'**
+  String get cartInBasket;
 
-  /// No description provided for @checkoutUnavailableBody.
+  /// No description provided for @tickItem.
   ///
   /// In en, this message translates to:
-  /// **'Online ordering isn\'t available yet. Your cart is saved to your account, so you can pick up where you left off.'**
-  String get checkoutUnavailableBody;
+  /// **'{name}, not picked yet'**
+  String tickItem(String name);
+
+  /// No description provided for @untickItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, picked'**
+  String untickItem(String name);
+
+  /// No description provided for @cartFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish shopping'**
+  String get cartFinish;
+
+  /// No description provided for @cartFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product cleared} other{{count} products cleared}}'**
+  String cartFinished(int count);
+
+  /// No description provided for @shareList.
+  ///
+  /// In en, this message translates to:
+  /// **'Share list'**
+  String get shareList;
+
+  /// No description provided for @shareListLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} × {quantity}'**
+  String shareListLine(String name, int quantity);
+
+  /// No description provided for @shareListTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: about {total}'**
+  String shareListTotal(String total);
+
+  /// No description provided for @priceWentUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Was {price} when you added it'**
+  String priceWentUp(String price);
 
   /// No description provided for @removedFromCart.
   ///
@@ -896,10 +956,22 @@ abstract class AppLocalizations {
   /// **'We couldn\'t update your cart. Please try again.'**
   String get cartSyncError;
 
+  /// No description provided for @cartLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart hasn\'t loaded yet. Try again.'**
+  String get cartLoadError;
+
+  /// No description provided for @cartMovedToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is now saved to your account.'**
+  String get cartMovedToAccount;
+
   /// No description provided for @pricesDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Prices are indicative and will be confirmed at checkout.'**
+  /// **'Prices are a guide and can change. Ordering online isn\'t available yet.'**
   String get pricesDisclaimer;
 
   /// No description provided for @favoritesTitle.
@@ -938,6 +1010,18 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profileTitle;
 
+  /// No description provided for @guestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re shopping without an account'**
+  String get guestTitle;
+
+  /// No description provided for @guestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart and favorites stay on this phone. With an account they are on every phone you sign in on.'**
+  String get guestBody;
+
   /// No description provided for @emailVerified.
   ///
   /// In en, this message translates to:
@@ -961,6 +1045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I\'ve verified'**
   String get refreshVerification;
+
+  /// No description provided for @stillNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Open the link in the email first.'**
+  String get stillNotVerified;
 
   /// No description provided for @verificationSent.
   ///
@@ -1091,7 +1181,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Your cart and favorites stay saved to your account.'**
+  /// **'Your cart and favorites stay in your account. This phone starts with an empty cart.'**
   String get signOutConfirmBody;
 
   /// No description provided for @accountSection.
@@ -1157,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyBody.
   ///
   /// In en, this message translates to:
-  /// **'Grocery App (\"we\") respects your privacy.\n\nWhat we collect\n• Account details you provide: first name, last name and email address.\n• Your cart and favorites, so they are available on any device you sign in on.\n• Only if you allow it: anonymous usage statistics and crash reports, used to fix problems and improve the app.\n\nHow we store it\nYour data is stored with Google Firebase (Authentication and Cloud Firestore) and is accessible only to your account. Traffic is encrypted with HTTPS.\n\nWhat we don\'t do\nWe don\'t sell your data or share it with advertisers. The app has no ads and no payment processing.\n\nYour choices\n• Turn usage & crash reports on or off anytime in Profile → Settings.\n• Delete your account and all associated data anytime in Profile → Delete account.\n\nContact\nFor privacy questions, use the contact option on the About screen.'**
+  /// **'Grocery App (\"we\") respects your privacy.\n\nWhat we collect\n• Account details you provide: first name, last name and email address.\n• Your cart and favorites, so they are available on any device you sign in on.\n• Without an account, your cart and favorites stay on this phone only.\n• Only if you allow it: anonymous usage statistics and crash reports, used to fix problems and improve the app.\n\nHow we store it\nYour data is stored with Google Firebase (Authentication and Cloud Firestore) and is accessible only to your account. Traffic is encrypted with HTTPS.\n\nWhat we don\'t do\nWe don\'t sell your data or share it with advertisers. The app has no ads and no payment processing.\n\nYour choices\n• Turn usage & crash reports on or off anytime in Profile → Settings.\n• Delete your account and all associated data anytime in Profile → Delete account.\n\nContact\nFor privacy questions, use the contact option on the About screen.'**
   String get privacyPolicyBody;
 
   /// No description provided for @updateRequiredTitle.
@@ -1189,6 +1279,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app is under maintenance. Please try again soon.'**
   String get maintenanceBody;
+
+  /// No description provided for @cartWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product you picked before signing in isn\'t in your account yet. It\'s safe on this phone.} other{{count} products you picked before signing in aren\'t in your account yet. They\'re safe on this phone.}}'**
+  String cartWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

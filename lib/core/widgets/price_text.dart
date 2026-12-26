@@ -31,7 +31,11 @@ class PriceText extends StatelessWidget {
     final current = price.format(locale);
     final showOld = oldPrice != null && oldPrice! > price;
     final old = showOld ? oldPrice!.format(locale) : null;
-    final unitLabel = unit == null ? null : l10n.perUnit(unit!);
+    final unitLabel = switch (unit) {
+      null => null,
+      'kg' => l10n.perUnit(l10n.unitKg),
+      final other => l10n.perUnit(other),
+    };
 
     final priceStyle = (style ?? context.textTheme.titleMedium)?.copyWith(
       color: colors.price,

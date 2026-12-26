@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:grocery_app/app/router/app_routes.dart';
 import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/widgets/state_views.dart';
+import 'package:grocery_app/features/catalog/presentation/latest_products.dart';
 import 'package:grocery_app/features/catalog/presentation/widgets/product_card.dart';
 import 'package:grocery_app/features/favorites/presentation/cubit/favorites_cubit.dart';
 
@@ -15,18 +16,13 @@ class FavoritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final latest = watchLatestProducts(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.favoritesTitle)),
-      body: BlocConsumer<FavoritesCubit, FavoritesState>(
-        listenWhen: (previous, current) =>
-            current.syncFailureCount != previous.syncFailureCount,
-        listener: (context, state) => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l10n.favoritesSyncError))),
+      body: BlocBuilder<FavoritesCubit, FavoritesState>(
         builder: (context, state) {
-          return switch (state.status) {
-            FavoritesStatus.loading ||
-            FavoritesStatus.signedOut => const ProductGridSkeleton(),
+          final page = switch (state.status) {
+            FavoritesStatus.loading => const ProductGridSkeleton(),
             FavoritesStatus.failure => ErrorView(
               failure: state.failure!,
               onRetry: context.read<FavoritesCubit>().retry,
@@ -41,9 +37,26 @@ class FavoritesScreen extends StatelessWidget {
               ),
             ),
             FavoritesStatus.ready => CustomScrollView(
-              slivers: [SliverProductGrid(products: state.favorites)],
+              slivers: [
+                SliverProductGrid(
+                  products: [
+                    for (final product in state.favorites)
+                      latest[product.id] ?? product,
+                  ],
+                ),
+              ],
             ),
           };
+          if (state.waitingCount == 0) return page;
+          return Column(
+            children: [
+              RetryCard(
+                message: l10n.cartWaiting(state.waitingCount),
+                onRetry: context.read<FavoritesCubit>().moveGuestFavorites,
+              ),
+              Expanded(child: page),
+            ],
+          );
         },
       ),
     );

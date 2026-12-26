@@ -232,7 +232,6 @@ void main() {
         authRepository: auth,
         profileRepository: profiles,
         crashReporter: RecordingCrashReporter(),
-        analytics: RecordingAnalytics(),
       );
       auth.emitUser(alice);
       await Future<void>.delayed(Duration.zero);

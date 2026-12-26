@@ -146,6 +146,15 @@ class _SearchViewState extends State<_SearchView> {
                     title: query.query.isEmpty
                         ? l10n.searchPrompt
                         : l10n.searchNoResults(query.query),
+                    action: FilledButton.tonal(
+                      onPressed: () {
+                        _controller.clear();
+                        queryCubit
+                          ..clearQuery()
+                          ..setCategory(null);
+                      },
+                      child: Text(l10n.searchShowAll),
+                    ),
                   ),
                 )
               else

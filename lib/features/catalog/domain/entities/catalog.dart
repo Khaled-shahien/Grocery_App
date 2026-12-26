@@ -24,6 +24,18 @@ abstract final class CategoryIds {
   ];
 }
 
+/// Known categories first (in [CategoryIds.displayOrder]), then any new keys
+/// the backend adds, alphabetically. An unknown category ('') goes last.
+int compareCategoryIds(String a, String b) {
+  final ia = CategoryIds.displayOrder.indexOf(a);
+  final ib = CategoryIds.displayOrder.indexOf(b);
+  if (ia != -1 && ib != -1) return ia.compareTo(ib);
+  if (ia != -1) return -1;
+  if (ib != -1) return 1;
+  if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
+  return a.compareTo(b);
+}
+
 class Category extends Equatable {
   const Category({required this.id, required this.productCount});
 
@@ -44,18 +56,9 @@ class Catalog extends Equatable {
 
   final Map<String, List<Product>> productsByCategory;
 
-  /// Known categories first (in [CategoryIds.displayOrder]), then any new
-  /// keys the backend adds, alphabetically.
+  /// See [compareCategoryIds] for the order.
   List<Category> get categories {
-    final keys = productsByCategory.keys.toList()
-      ..sort((a, b) {
-        final ia = CategoryIds.displayOrder.indexOf(a);
-        final ib = CategoryIds.displayOrder.indexOf(b);
-        if (ia == -1 && ib == -1) return a.compareTo(b);
-        if (ia == -1) return 1;
-        if (ib == -1) return -1;
-        return ia.compareTo(ib);
-      });
+    final keys = productsByCategory.keys.toList()..sort(compareCategoryIds);
     return [
       for (final key in keys)
         Category(id: key, productCount: productsByCategory[key]!.length),

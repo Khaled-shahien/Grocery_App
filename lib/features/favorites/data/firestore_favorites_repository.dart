@@ -56,10 +56,7 @@ class FirestoreFavoritesRepository implements FavoritesRepository {
   @override
   Future<Result<void>> add(String uid, Product product) {
     return _failureMapper.guard(
-      () => _firestore.favoritesOf(uid).doc(product.id).set({
-        ...ProductDto.fromEntity(product).toJson(),
-        'addedAt': FieldValue.serverTimestamp(),
-      }),
+      () => _firestore.favoritesOf(uid).doc(product.id).set(_document(product)),
       reason: 'favorite add',
     );
   }
@@ -71,4 +68,39 @@ class FirestoreFavoritesRepository implements FavoritesRepository {
       reason: 'favorite remove',
     );
   }
+
+  @override
+  Future<Result<void>> addAll(String uid, List<Product> products) {
+    return _failureMapper.guard(() async {
+      final ref = _firestore.favoritesOf(uid);
+      final present = {
+        for (final doc in await _onServer(ref, _maxFavorites)) doc.id,
+      };
+      final batch = _firestore.batch();
+      for (final product in products) {
+        // Writing one again would only move it to the top of the list.
+        if (!present.contains(product.id)) {
+          batch.set(ref.doc(product.id), _document(product));
+        }
+      }
+      await batch.commit();
+    }, reason: 'favorites merge');
+  }
+
+  /// What the server has. The copy on the phone may lack what another phone
+  /// has added, and merging into it could undo that.
+  static Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _onServer(
+    CollectionReference<Map<String, dynamic>> ref,
+    int limit,
+  ) async {
+    final snapshot = await ref
+        .limit(limit)
+        .get(const GetOptions(source: Source.server));
+    return snapshot.docs;
+  }
+
+  static Map<String, Object?> _document(Product product) => {
+    ...ProductDto.fromEntity(product).toJson(),
+    'addedAt': FieldValue.serverTimestamp(),
+  };
 }

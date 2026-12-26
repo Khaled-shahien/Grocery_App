@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:grocery_app/core/money/money.dart';
 import 'package:grocery_app/features/catalog/data/dtos/json_readers.dart';
+import 'package:grocery_app/features/catalog/data/english_names.dart';
 import 'package:grocery_app/features/catalog/domain/entities/product.dart';
 
 /// Wire format of a product (catalog API and the favorites documents).
@@ -56,7 +57,8 @@ class ProductDto extends Equatable {
     if (price == null || !_isValidPrice(price)) return null;
     final rating = JsonReaders.number(json['rating']);
     final oldPrice = JsonReaders.number(json['oldPrice']);
-    final nameEn = JsonReaders.string(json['nameEn']);
+    final nameEn =
+        JsonReaders.string(json['nameEn']) ?? englishProductNames[name];
     final unit = JsonReaders.string(json['unit']);
     return ProductDto(
       id: id,

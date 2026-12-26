@@ -171,41 +171,53 @@ class ProductGridSkeleton extends StatelessWidget {
   }
 }
 
-/// Responsive product grid: column count follows the available width, and
-/// card height follows the text scale so large fonts never overflow.
-SliverGridDelegate productGridDelegate(BuildContext context) {
-  final spacing = context.spacing;
-  final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-  // Image (square-ish) + text block whose height grows with the text scale.
-  final extraTextHeight = 120 * textScale;
-  return _ProductGridDelegate(
-    spacing: spacing.md,
-    textBlockHeight: extraTextHeight,
+/// Responsive product grid: the column count follows the available width, and
+/// both follow the text size, so that large fonts never overflow.
+ProductGridDelegate productGridDelegate(BuildContext context) {
+  return ProductGridDelegate(
+    spacing: context.spacing.md,
+    textScale: MediaQuery.textScalerOf(context).scale(14) / 14,
   );
 }
 
-class _ProductGridDelegate extends SliverGridDelegate {
-  const _ProductGridDelegate({
-    required this.spacing,
-    required this.textBlockHeight,
-  });
+class ProductGridDelegate extends SliverGridDelegate {
+  const ProductGridDelegate({required this.spacing, required this.textScale});
 
   final double spacing;
-  final double textBlockHeight;
+  final double textScale;
 
-  @override
-  SliverGridLayout getLayout(SliverConstraints constraints) {
-    final width = constraints.crossAxisExtent;
+  /// Narrower than this, a card has no room for a price and its buttons.
+  static const _minTileWidth = 132;
+
+  double _tileWidth(double width, int columns) =>
+      (width - spacing * (columns - 1)) / columns;
+
+  /// How many cards fit next to each other in [width].
+  int columnsFor(double width) {
     // Material window size classes: compact < 600 <= medium < 840 <= expanded.
-    final columns = width < 600
+    var columns = width < 600
         ? 2
         : width < 840
         ? 3
         : width < 1200
         ? 4
         : 5;
-    final tileWidth = (width - spacing * (columns - 1)) / columns;
-    final tileHeight = tileWidth * 0.8 + textBlockHeight;
+    while (columns > 1 &&
+        _tileWidth(width, columns) < _minTileWidth * textScale) {
+      columns--;
+    }
+    return columns;
+  }
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final columns = columnsFor(constraints.crossAxisExtent);
+    final tileWidth = _tileWidth(constraints.crossAxisExtent, columns);
+    // The picture, then two lines of name, the price (which wraps with large
+    // text) and the row of buttons.
+    final picture = tileWidth * (columns == 1 ? 0.5 : 0.8);
+    final text = (textScale <= 1.2 ? 64 : 86) * textScale + 76;
+    final tileHeight = picture + text;
     return SliverGridRegularTileLayout(
       crossAxisCount: columns,
       mainAxisStride: tileHeight + spacing,
@@ -217,7 +229,42 @@ class _ProductGridDelegate extends SliverGridDelegate {
   }
 
   @override
-  bool shouldRelayout(_ProductGridDelegate oldDelegate) =>
-      spacing != oldDelegate.spacing ||
-      textBlockHeight != oldDelegate.textBlockHeight;
+  bool shouldRelayout(ProductGridDelegate oldDelegate) =>
+      spacing != oldDelegate.spacing || textScale != oldDelegate.textScale;
+}
+
+/// A message in the flow of a page, for a part that did not work while the
+/// rest did.
+class RetryCard extends StatelessWidget {
+  const RetryCard({required this.message, required this.onRetry, super.key});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.lg,
+        vertical: spacing.sm,
+      ),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            spacing.lg,
+            spacing.sm,
+            spacing.sm,
+            spacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: Text(message)),
+              TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

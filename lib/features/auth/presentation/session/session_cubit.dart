@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_app/core/error/result.dart';
-import 'package:grocery_app/core/observability/analytics.dart';
 import 'package:grocery_app/core/observability/crash_reporter.dart';
 import 'package:grocery_app/features/auth/domain/entities/app_user.dart';
 import 'package:grocery_app/features/auth/domain/repositories/auth_repository.dart';
@@ -52,21 +51,32 @@ class SessionCubit extends Cubit<SessionState> {
     required AuthRepository authRepository,
     required ProfileRepository profileRepository,
     required CrashReporter crashReporter,
-    required AnalyticsService analytics,
   }) : _auth = authRepository,
        _profiles = profileRepository,
        _crashReporter = crashReporter,
-       _analytics = analytics,
        super(const SessionState.unknown()) {
-    _userSubscription = _auth.userChanges().listen(_onUserChanged);
+    _userSubscription = _auth.userChanges().listen(
+      _onUserChanged,
+      onError: _onUserStreamError,
+    );
   }
 
   final AuthRepository _auth;
   final ProfileRepository _profiles;
   final CrashReporter _crashReporter;
-  final AnalyticsService _analytics;
   late final StreamSubscription<AppUser?> _userSubscription;
   StreamSubscription<UserProfile?>? _profileSubscription;
+
+  /// Without an answer about the account the app would wait on the splash
+  /// screen for ever, so it goes on without one.
+  void _onUserStreamError(Object error, StackTrace stackTrace) {
+    unawaited(
+      _crashReporter.recordError(error, stackTrace, reason: 'user stream'),
+    );
+    if (state.status == SessionStatus.unknown) {
+      emit(const SessionState.unauthenticated());
+    }
+  }
 
   void _onUserChanged(AppUser? user) {
     final previousUid = state.uid;
@@ -86,10 +96,6 @@ class SessionCubit extends Cubit<SessionState> {
         _profileRetries = 0;
         _watchProfile(user.uid);
       }
-    }
-    if (user?.uid != previousUid) {
-      unawaited(_crashReporter.setUserId(user?.uid));
-      unawaited(_analytics.setUserId(user?.uid));
     }
   }
 

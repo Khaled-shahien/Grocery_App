@@ -38,6 +38,7 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 - **Why:** the target is Android and iOS for Egypt. Desktop/web carry plugin registration churn (they were the only files modified in the working tree), stale Firebase registrations, and test burden. They can be restored with `flutter create --platforms=web,macos .` plus `flutterfire configure`.
 
 ## D-08: No PII cache in SharedPreferences, and `flutter_secure_storage` is not added
+- **Amended by D-28 and D-30:** SharedPreferences also keeps the last catalog, the ticks, and the cart and favorites of someone without an account.
 - **Decision:** remove the `User Data` JSON cache. The profile comes from a Firestore snapshot stream; Firestore's on-device cache gives offline reads. SharedPreferences keeps only non-sensitive flags (onboarding seen, locale, theme mode, analytics consent). `android:allowBackup="false"`.
 - **Alternatives:** move the cache to `flutter_secure_storage`.
 - **Why:** the cache was the cause of crash C-02 and it duplicated data Firestore already caches. Keeping no secret is safer than keeping it encrypted, and it avoids a dependency with Keychain/Keystore edge cases. If tokens are ever stored for a first-party backend, add `flutter_secure_storage` then.
@@ -61,10 +62,12 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 - **Why:** both claimed things the system doesn't do. Delivery thresholds are a business rule I'm not allowed to invent.
 
 ## D-13: "Place order" becomes an informational "checkout coming soon" sheet
+- **Superseded by D-29.** The button and its sheet are gone.
 - **Decision:** keep the button and show a sheet explaining that online checkout isn't available yet. No order is created.
 - **Why:** an empty `onPressed` reads as broken. Real payments are out of scope (D-20).
 
 ## D-14: Navigation uses go_router redirect driven by a `SessionCubit`, with `StatefulShellRoute` tabs
+- **Amended by D-28:** signed out no longer means `/login`; the whole app is open.
 - **Decision:** a `GoRouterRefreshStream` listens to the session. The redirect handles unknown → `/splash`, onboarding not seen → `/onboarding`, signed out → `/login`, and signed in on an auth route → `/home`. Tabs are `StatefulShellRoute.indexedStack`, which keeps each tab's state and gives each tab a URL.
 - **Why:** this fixes H-03, removes manual `push`/`go` session logic from screens, and makes deep links safe.
 
@@ -142,3 +145,27 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 ## D-27: Merging `origin/main` (4f19d23) and retiring `flutter-quality.yml`
 - **Decision:** merged (not rebased) so history is preserved. Legacy files that `origin/main` only reformatted stay deleted (they were replaced). README kept from this branch. `flutter-quality.yml` (format + analyze) removed because `ci.yml` runs the same checks plus tests, coverage, rules tests and builds. Its practice of pinning actions by SHA was adopted in `ci.yml`/`integration.yml`.
 - **Why:** two workflows running the same checks would double CI minutes and give conflicting signals.
+
+## D-28: The app works without an account
+- **Decision:** nothing asks for an account. Without one, the cart and the favorites are kept on the phone (`CartPhoneStore`, `GuestFavoritesStore`). Signing in adds them to the account: a product that is in both carts keeps the larger quantity, and a favorite that is there already is left alone. The merge reads the server, never the local cache. From the moment somebody signs in, the products wait for that account only (stored under its opaque id), so they cannot end up in the account that signs in next. They leave the phone once the server has confirmed everything. While they wait, the cart and the favorites say so and offer to try again.
+- **Alternatives:** Firebase anonymous accounts. They need the network at the first start, leave accounts behind that nobody cleans up, and linking fails when the email exists already, which is the common case.
+- **Why:** somebody who installs a grocery app wants to see products and prices first. Running an interrupted merge again gives the same result, unless the cart was changed in between: a line that was removed in those seconds comes back. That was preferred to losing products when the server refuses the merge.
+- **Privacy:** the lists on the phone hold products and at most the opaque id of the account they wait for, no name or email. Signing out empties the lists on screen, and Android backups are off.
+
+## D-29: The cart is a shopping list
+- **Decision:** the cart is grouped by the parts of a shop, every line can be ticked off, and the list can be shared as text. The checkout button and its "coming soon" sheet are removed; one line under the total says that ordering online is not available yet.
+- **Why:** there is no order backend (D-20). A list is useful in a real shop today, and it does not promise what the app cannot do. A real checkout can return next to it.
+- **Ticks stay on the phone.** They describe one walk through one shop, and the Firestore rules allow only the known fields of a cart line.
+- **Prices:** the list counts with today's price of the catalog and says so when a product became more expensive after it was added.
+
+## D-30: The last catalog is kept on the phone
+- **Decision:** `CachedFetch` keeps the last catalog and deals in memory (10 minutes) and as JSON on the phone. A start shows them at once and asks for new ones. A failed request is reported as a failure and the older data stays on screen with a notice, instead of being passed off as fresh.
+- **Alternatives:** a database. The whole catalog is 40 products in one response, so one document is enough.
+
+## D-31: English product names live in the app
+- **Decision:** the demo catalog has Arabic names only. `english_names.dart` maps the 40 exact Arabic names to English ones; a name sent by the backend always wins, and an unknown product keeps its own name.
+- **Why:** half of the interface was in the wrong language for English users. It belongs in the backend once there is one (D-20).
+
+## D-32: No "Recommended" row on the home page
+- **Decision:** the endpoint is no longer used. "Top rated" shows the best rated products of the catalog instead.
+- **Why:** its four entries (snacks, beverages, sweets, pickles) name categories that the catalog does not have, so tapping them could lead nowhere.

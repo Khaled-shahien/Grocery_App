@@ -36,6 +36,18 @@ String categoryIcon(String categoryId) {
   };
 }
 
+/// The quiet background that marks a part of the shop, wherever it appears.
+Color categoryTint(BuildContext context, String categoryId) {
+  final colors = context.colors;
+  return switch (categoryId) {
+    CategoryIds.fruits || CategoryIds.oats => colors.peach,
+    CategoryIds.vegetables || CategoryIds.rice => colors.leaf,
+    CategoryIds.mushroom || CategoryIds.bread => colors.sand,
+    CategoryIds.dairy || CategoryIds.egg => colors.sky,
+    _ => context.colorScheme.surfaceContainerHigh,
+  };
+}
+
 /// Grid tile on the categories screen.
 class CategoryTile extends StatelessWidget {
   const CategoryTile({required this.category, super.key});
@@ -49,6 +61,7 @@ class CategoryTile extends StatelessWidget {
     final label = categoryLabel(l10n, category.id);
     final count = l10n.productCount(category.productCount);
     return Card(
+      color: categoryTint(context, category.id),
       child: InkWell(
         onTap: () => context.push(AppRoutes.category(category.id)),
         child: Semantics(
@@ -90,19 +103,56 @@ class CategoryTile extends StatelessWidget {
   }
 }
 
-/// Compact horizontal chip used on the home screen.
-class CategoryChip extends StatelessWidget {
-  const CategoryChip({required this.category, super.key});
+/// Picture and name of a category in the row on the home page.
+class CategoryShortcut extends StatelessWidget {
+  const CategoryShortcut({required this.category, super.key});
 
   final Category category;
 
+  /// Room for the longest name at the present text size.
+  static double widthOf(BuildContext context) =>
+      64 + 24 * MediaQuery.textScalerOf(context).scale(1);
+
+  static double heightOf(BuildContext context) =>
+      76 + 24 * MediaQuery.textScalerOf(context).scale(1);
+
   @override
   Widget build(BuildContext context) {
-    final label = categoryLabel(context.l10n, category.id);
-    return ActionChip(
-      avatar: SvgPicture.asset(categoryIcon(category.id), width: 24),
-      label: Text(label),
-      onPressed: () => context.push(AppRoutes.category(category.id)),
+    final spacing = context.spacing;
+    return SizedBox(
+      width: widthOf(context),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(spacing.radiusLg),
+        onTap: () => context.push(AppRoutes.category(category.id)),
+        child: Semantics(
+          button: true,
+          child: Column(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: categoryTint(context, category.id),
+                  borderRadius: BorderRadius.circular(spacing.radiusLg),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(spacing.lg),
+                  child: SvgPicture.asset(
+                    categoryIcon(category.id),
+                    width: 36,
+                    height: 36,
+                  ),
+                ),
+              ),
+              SizedBox(height: spacing.xs),
+              Text(
+                categoryLabel(context.l10n, category.id),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.labelMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
