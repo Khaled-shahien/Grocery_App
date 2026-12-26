@@ -291,7 +291,8 @@ class _ProfileHeader extends StatelessWidget {
                     : colors.warningContainer,
                 side: BorderSide.none,
               ),
-              if (!verified)
+              if (!verified) ...[
+                SizedBox(height: spacing.sm),
                 Wrap(
                   spacing: spacing.sm,
                   children: [
@@ -309,6 +310,7 @@ class _ProfileHeader extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
             ],
           ),
         ),

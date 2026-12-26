@@ -33,6 +33,9 @@ void main() {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     for (final (variant, mode, locale) in variants) {
+      // Starts from an empty tree: a changed theme is animated, and the picture
+      // would show buttons whose text is still fading in.
+      await tester.pumpWidget(const SizedBox());
       final app = AppHarness();
       addTearDown(app.dispose);
       await app.pump(
