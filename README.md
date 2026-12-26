@@ -1,8 +1,10 @@
 # Grocery App
 
-A grocery shopping app for Egypt, in **Arabic and English (full RTL)**, built with Flutter, BLoC and Firebase. You can browse the catalog, search and sort, keep favorites and build a cart that syncs across devices.
+[![CI](https://github.com/Khaled-shahien/Grocery_App/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khaled-shahien/Grocery_App/actions/workflows/ci.yml)
 
-> **Status:** production-hardened client; **checkout is not live yet** (no real backend or payments, see `docs/DECISIONS.md` D-20). Products come from a demo API.
+A grocery app for Egypt, in **Arabic and English (full RTL)**, built with Flutter, BLoC and Firebase. Look around without an account, build a shopping list, tick it off in the shop, and sign in when you want it on every phone.
+
+> **Status:** the client is ready; **ordering online is not** (no real backend or payments, see `docs/DECISIONS.md` D-20). Products come from a demo API.
 
 ## Screenshots
 
@@ -19,15 +21,16 @@ Captured on an Android emulator running against the Firebase emulators.
 Before-and-after captures of the redesign are in [`docs/screenshots/`](docs/screenshots/).
 
 ## Features
+- **No account needed.** Browse, search, keep a list and favorites on the phone. Sign in later and they move into the account.
+- **A shopping list, not a dead checkout:** grouped by the parts of the shop, tick products off, see what is left, share the list as text, finish and undo
+- **Works without internet:** the last catalog opens at once, and an offline banner says so
+- Deals, top rated products, categories, **search in Arabic and English**, sorting and filters
+- Prices in **EGP**, computed in integer piasters, always the ones of today
+- Cart and favorites **synced to the account** (Firestore), optimistic updates with rollback, undo on removal
 - Email sign-up / sign-in, password reset, email verification, **in-app account deletion**
-- Catalog by category, **debounced search** (Arabic and English names), sorting, category filters, product details
-- Trending deals and recommendations from the API
-- **Cart and favorites synced to the user's account** (Firestore), optimistic updates with rollback, undo on removal
-- Prices in **EGP**, computed in integer piasters
-- Light/dark theme, Arabic/English, 200% text, screen-reader labels, 48dp targets, tablet layout with a navigation rail
-- Offline banner and automatic retry when the connection returns
+- Light/dark theme, 200% text, screen-reader labels, 48dp targets, tablet layout with a navigation rail
 - Force-update and maintenance mode via Remote Config
-- Crash reporting and analytics, **only after user consent**
+- Anonymous crash reports and statistics, **only after consent**
 
 ## Tech stack
 - **Framework:** Flutter and Dart (CI pins Flutter 3.47.9), Material 3
@@ -37,7 +40,8 @@ Before-and-after captures of the redesign are in [`docs/screenshots/`](docs/scre
 - **Networking:** Dio and Retrofit (generated clients) against a demo API
 - **Firebase:** Authentication, Cloud Firestore, App Check, Crashlytics, Analytics, Remote Config
 - **Localization:** `flutter_localizations` and ARB files (Arabic and English)
-- **Testing:** unit, Cubit, widget, golden and integration tests, plus Firestore rules tests on the emulator
+- **On the phone:** `shared_preferences` for the settings, the last catalog and the list without an account
+- **Testing:** unit, Cubit, widget, whole-app, accessibility, golden and integration tests, plus Firestore rules tests on the emulator
 
 ## Architecture
 
@@ -59,13 +63,15 @@ flowchart LR
   C --> R[(Repository interfaces)]
   R -.implemented by.-> D1[Retrofit + Dio -> demo API]
   R -.implemented by.-> D2[Firestore / Firebase Auth]
+  D1 --> K[Last copy on the phone]
   S[SessionCubit] --> Router[go_router redirect]
   S --> Cart[CartCubit] & Fav[FavoritesCubit]
 ```
 
 - **Errors:** every data call returns `Result<T>`. `FailureMapper` is the single place where exceptions become typed `Failure`s, and the UI maps failures to localized messages.
-- **Routing:** a pure `resolveRedirect()` (unit-tested) drives splash → onboarding → auth → app, plus force-update and maintenance. Deep links survive sign-in via `?from=`.
-- **Per-user state:** cart and favorites cubits follow the `SessionCubit`, so signing out clears them.
+- **Routing:** a pure `resolveRedirect()` (unit-tested) drives splash → onboarding → app, plus force-update and maintenance. Signing in is a page above the app, never a gate.
+- **Per-user state:** cart and favorites cubits follow the `SessionCubit`: on the phone without an account, in Firestore with one. Signing in merges the two, signing out clears them.
+- **Offline:** `CachedFetch` keeps the last catalog in memory and on the phone; a failed refresh keeps the older data on screen and says so.
 - Decisions and trade-offs: [`docs/DECISIONS.md`](docs/DECISIONS.md). Original audit: [`docs/AUDIT.md`](docs/AUDIT.md).
 
 ## Getting started
@@ -132,7 +138,7 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs format, analyze
 Store privacy answers: [`docs/STORE_COMPLIANCE.md`](docs/STORE_COMPLIANCE.md).
 
 ## Project status
-Checkout is not live: there is no real order backend or payment provider yet (`docs/DECISIONS.md` D-20). Staging and prod still point at the dev Firebase project, and the final app ID is pending; both are owner actions in [`docs/HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
+Ordering online is not live: there is no real order backend or payment provider yet (`docs/DECISIONS.md` D-20). The cart is a shopping list until then (D-29). Staging and prod still point at the dev Firebase project, and the final app ID is pending; both are owner actions in [`docs/HUMAN_ACTIONS.md`](docs/HUMAN_ACTIONS.md). Full readiness status: [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md).
 
 ## License
 Released under the [MIT License](LICENSE).

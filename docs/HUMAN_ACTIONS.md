@@ -90,7 +90,7 @@ To force an update, set `min_supported_build` to the first acceptable build numb
 - Enable Crashlytics in the console (the 404 seen in debug logs means it isn't enabled yet).
 - After each obfuscated release build, upload the Dart symbols:
   `firebase crashlytics:symbols:upload --app=<firebase-app-id> build/symbols/prod`
-- Analytics is off until the user consents in the app. Mark these GA4 events as key events if wanted: `sign_up`, `add_to_cart`, `begin_checkout`.
+- Analytics is off until the user consents in the app. Mark these GA4 events as key events if wanted: `sign_up`, `add_to_cart`.
 
 ## 11. Privacy policy URL and store listings
 - Host the privacy policy (the in-app text in `lib/l10n/app_*.arb` → `privacyPolicyBody` is a good starting point; have it reviewed for Egyptian PDPL Law 151/2020) at a public HTTPS URL.
