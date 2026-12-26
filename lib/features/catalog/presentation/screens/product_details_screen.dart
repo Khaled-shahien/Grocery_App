@@ -7,11 +7,8 @@ import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/observability/analytics.dart';
 import 'package:grocery_app/core/presentation/load_state.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
-import 'package:grocery_app/core/widgets/app_network_image.dart';
 import 'package:grocery_app/core/widgets/price_text.dart';
-import 'package:grocery_app/core/widgets/quantity_stepper.dart';
 import 'package:grocery_app/core/widgets/state_views.dart';
-import 'package:grocery_app/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:grocery_app/features/catalog/domain/entities/catalog.dart';
 import 'package:grocery_app/features/catalog/domain/entities/product.dart';
 import 'package:grocery_app/features/catalog/presentation/cubit/catalog_cubits.dart';
@@ -21,8 +18,8 @@ import 'package:grocery_app/features/catalog/presentation/widgets/product_card.d
 import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
 import 'package:grocery_app/features/home/presentation/cubit/home_cubit.dart';
 
-/// Product details. Opened with the product as route `extra`; on a deep
-/// link (no extra) the product is resolved from the catalog / deals caches.
+/// Product details. Opened with the product as route `extra`, so that there
+/// is something to show at once; a deep link waits for the catalog.
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({
     required this.productId,
@@ -41,19 +38,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialProduct == null) {
-      unawaited(context.read<CatalogCubit>().ensureLoaded());
-      unawaited(context.read<HomeCubit>().ensureLoaded());
-    }
+    unawaited(context.read<CatalogCubit>().ensureLoaded());
+    unawaited(context.read<HomeCubit>().ensureLoaded());
     unawaited(
       context.read<AnalyticsService>().logViewItem(productId: widget.productId),
     );
   }
 
+  /// The copy passed along can be old (a favorite keeps the price of the day
+  /// it was added), so what was loaded last wins.
   Product? _resolve(LoadState<Catalog> catalog, LoadState<HomeFeed> home) {
-    return widget.initialProduct ??
-        catalog.data?.productById(widget.productId) ??
-        home.data?.deals.where((p) => p.id == widget.productId).firstOrNull;
+    return catalog.data?.productById(widget.productId) ??
+        home.data?.deals.where((p) => p.id == widget.productId).firstOrNull ??
+        widget.initialProduct;
   }
 
   @override
@@ -97,7 +94,7 @@ class _ProductDetailsView extends StatelessWidget {
 
     final image = Hero(
       tag: ProductCard.heroTag(product),
-      child: AppNetworkImage(url: product.imageUrl, semanticLabel: name),
+      child: ProductImage.of(product, semanticLabel: name),
     );
 
     final info = Padding(
@@ -174,58 +171,37 @@ class _ProductDetailsView extends StatelessWidget {
                 info,
               ],
             ),
-      bottomNavigationBar: _AddToCartBar(product: product, name: name),
+      bottomNavigationBar: _AddToCartBar(product: product),
     );
   }
 }
 
 class _AddToCartBar extends StatelessWidget {
-  const _AddToCartBar({required this.product, required this.name});
+  const _AddToCartBar({required this.product});
 
   final Product product;
-  final String name;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final spacing = context.spacing;
-    final quantity = context.select<CartCubit, int>(
-      (cubit) => cubit.state.cart.quantityOf(product.id),
-    );
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          spacing.lg,
-          spacing.sm,
-          spacing.lg,
-          spacing.md,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: spacing.maxContentWidth),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              spacing.lg,
+              spacing.sm,
+              spacing.lg,
+              spacing.md,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: CartQuantityControl(product: product, prominent: true),
+            ),
+          ),
         ),
-        child: quantity == 0
-            ? FilledButton.icon(
-                onPressed: () => addToCartWithFeedback(context, product),
-                icon: const Icon(Icons.add_shopping_cart_rounded),
-                label: Text(l10n.addToCart),
-              )
-            : Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.inCartQuantity(quantity),
-                      style: context.textTheme.titleMedium,
-                    ),
-                  ),
-                  QuantityStepper(
-                    quantity: quantity,
-                    itemName: name,
-                    onChanged: (value) => context.read<CartCubit>().setQuantity(
-                      product.id,
-                      value,
-                    ),
-                    onRemove: () =>
-                        context.read<CartCubit>().remove(product.id),
-                  ),
-                ],
-              ),
       ),
     );
   }

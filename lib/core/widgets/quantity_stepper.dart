@@ -17,6 +17,7 @@ class QuantityStepper extends StatelessWidget {
     this.onRemove,
     this.min = 1,
     this.max = 99,
+    this.expand = false,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class QuantityStepper extends StatelessWidget {
   final int min;
   final int max;
 
+  /// Takes the full width, with the number in the middle.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -36,13 +40,15 @@ class QuantityStepper extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: scheme.primaryContainer,
         borderRadius: BorderRadius.circular(context.spacing.radiusXl),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
+            color: scheme.onPrimaryContainer,
             tooltip: atMin && onRemove != null
                 ? l10n.removeItem(itemName)
                 : l10n.decreaseQuantity(itemName),
@@ -73,12 +79,14 @@ class QuantityStepper extends StatelessWidget {
                 '$quantity',
                 textAlign: TextAlign.center,
                 style: context.textTheme.titleMedium?.copyWith(
+                  color: scheme.onPrimaryContainer,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
           IconButton(
+            color: scheme.onPrimaryContainer,
             tooltip: atMax
                 ? l10n.maxQuantityReached(max)
                 : l10n.increaseQuantity(itemName),

@@ -7,14 +7,18 @@ import 'package:grocery_app/core/connectivity/connectivity_cubit.dart';
 import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/presentation/load_state.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
+import 'package:grocery_app/core/widgets/snack_bars.dart';
 import 'package:grocery_app/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:grocery_app/features/catalog/domain/entities/catalog.dart';
 import 'package:grocery_app/features/catalog/presentation/cubit/catalog_cubits.dart';
+import 'package:grocery_app/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
 import 'package:grocery_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:grocery_app/features/settings/settings_cubit.dart';
 
-/// Tab scaffold for the signed-in app: Material 3 navigation (bar on
-/// phones, rail on wide screens), offline banner and the one-time
-/// analytics consent prompt.
+/// Tab scaffold: Material 3 navigation (bar on phones, rail on wide
+/// screens), the offline banner, notices that matter on every tab and the
+/// one-time analytics consent prompt.
 class AppShell extends StatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -25,15 +29,29 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  late final AppLifecycleListener _lifecycle;
+  bool _refreshNoticeShown = false;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskConsent());
   }
 
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   Future<void> _maybeAskConsent() async {
+    if (!mounted) return;
     final settings = context.read<SettingsCubit>();
-    if (!mounted || settings.state.analyticsConsent != null) return;
+    if (settings.state.analyticsConsent != null) return;
+    // Not on top of a page that was opened at the same time, such as the
+    // sign-in page after the introduction. The next start asks again.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final l10n = context.l10n;
     final granted = await showDialog<bool>(
       context: context,
@@ -65,14 +83,44 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  /// Retries loads that failed while offline.
+  /// Somebody can come back after hours: prices should be today's.
+  void _onResume() {
+    if (!mounted) return;
+    unawaited(context.read<CatalogCubit>().revalidate());
+    unawaited(context.read<HomeCubit>().revalidate());
+  }
+
+  /// Catches up on everything that failed while offline.
   void _onConnectivityChanged(BuildContext context, ConnectivityStatus status) {
     if (status != ConnectivityStatus.online) return;
     final catalog = context.read<CatalogCubit>();
     final home = context.read<HomeCubit>();
-    if (catalog.state.status == LoadStatus.failure) unawaited(catalog.retry());
-    if (home.state.status == LoadStatus.failure) unawaited(home.retry());
+    if (catalog.state.failure != null) unawaited(catalog.retry());
+    if (home.state.failure != null) unawaited(home.retry());
+    unawaited(context.read<CartCubit>().moveGuestCart());
+    unawaited(context.read<FavoritesCubit>().moveGuestFavorites());
   }
+
+  /// The older products stay on screen, so without a word they would pass
+  /// for today's.
+  void _onRefreshFailed(BuildContext context, LoadState<Object?> state) {
+    final offline =
+        context.read<ConnectivityCubit>().state == ConnectivityStatus.offline;
+    // Offline the banner says it already. Both lists usually fail together.
+    if (offline || _refreshNoticeShown) return;
+    _refreshNoticeShown = true;
+    unawaited(
+      showSnackBar(
+        context,
+        context.l10n.refreshFailed,
+      ).closed.whenComplete(() => _refreshNoticeShown = false),
+    );
+  }
+
+  static bool _refreshFailed(
+    LoadState<Object?> previous,
+    LoadState<Object?> current,
+  ) => current.failure != null && previous.failure == null && current.hasData;
 
   @override
   Widget build(BuildContext context) {
@@ -101,15 +149,58 @@ class _AppShellState extends State<AppShell> {
     Widget badged(IconData icon, int count) =>
         Badge.count(count: count, isLabelVisible: count > 0, child: Icon(icon));
 
+    final offline = context.select<ConnectivityCubit, bool>(
+      (cubit) => cubit.state == ConnectivityStatus.offline,
+    );
     final body = Column(
       children: [
-        const _OfflineBanner(),
-        Expanded(child: widget.navigationShell),
+        _OfflineBanner(visible: offline),
+        Expanded(
+          // The banner sits under the status bar, so the page must not leave
+          // room for it a second time. The builder gives the padding inside
+          // the scaffold: the one out here still counts the bar at the bottom.
+          child: Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeTop: offline,
+              child: widget.navigationShell,
+            ),
+          ),
+        ),
       ],
     );
 
-    return BlocListener<ConnectivityCubit, ConnectivityStatus>(
-      listener: _onConnectivityChanged,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ConnectivityCubit, ConnectivityStatus>(
+          listener: _onConnectivityChanged,
+        ),
+        BlocListener<CatalogCubit, LoadState<Catalog>>(
+          listenWhen: _refreshFailed,
+          listener: _onRefreshFailed,
+        ),
+        BlocListener<HomeCubit, LoadState<HomeFeed>>(
+          listenWhen: _refreshFailed,
+          listener: _onRefreshFailed,
+        ),
+        BlocListener<CartCubit, CartState>(
+          listenWhen: (previous, current) =>
+              current.syncFailureCount > previous.syncFailureCount,
+          listener: (context, _) => showSnackBar(context, l10n.cartSyncError),
+        ),
+        BlocListener<CartCubit, CartState>(
+          listenWhen: (previous, current) =>
+              current.movedToAccountCount > previous.movedToAccountCount,
+          listener: (context, _) =>
+              showSnackBar(context, l10n.cartMovedToAccount),
+        ),
+        BlocListener<FavoritesCubit, FavoritesState>(
+          listenWhen: (previous, current) =>
+              current.syncFailureCount > previous.syncFailureCount,
+          listener: (context, _) =>
+              showSnackBar(context, l10n.favoritesSyncError),
+        ),
+      ],
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth >= 840) {
@@ -157,17 +248,21 @@ class _AppShellState extends State<AppShell> {
 }
 
 class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner();
+  const _OfflineBanner({required this.visible});
+
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
-    final offline = context.select<ConnectivityCubit, bool>(
-      (cubit) => cubit.state == ConnectivityStatus.offline,
+    final hasProducts = context.select<CatalogCubit, bool>(
+      (cubit) => cubit.state.hasData,
     );
     final colors = context.colors;
     return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      child: offline
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      child: visible
           ? Semantics(
               liveRegion: true,
               child: Material(
@@ -188,7 +283,9 @@ class _OfflineBanner extends StatelessWidget {
                         SizedBox(width: context.spacing.md),
                         Expanded(
                           child: Text(
-                            context.l10n.offlineBanner,
+                            hasProducts
+                                ? context.l10n.offlineBannerSaved
+                                : context.l10n.offlineBanner,
                             style: TextStyle(color: colors.onWarningContainer),
                           ),
                         ),

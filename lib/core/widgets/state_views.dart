@@ -171,53 +171,55 @@ class ProductGridSkeleton extends StatelessWidget {
   }
 }
 
-/// Responsive product grid: column count follows the available width, and
-/// card height follows the text scale so large fonts never overflow.
+/// Responsive product grid: the column count follows the available width, and
+/// both follow the text size, so that large fonts never overflow.
 SliverGridDelegate productGridDelegate(BuildContext context) {
-  final spacing = context.spacing;
-  final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-  // Image (square-ish) + text block whose height grows with the text scale.
-  final extraTextHeight = 120 * textScale;
   return _ProductGridDelegate(
-    spacing: spacing.md,
-    textBlockHeight: extraTextHeight,
+    spacing: context.spacing.md,
+    textScale: MediaQuery.textScalerOf(context).scale(14) / 14,
   );
 }
 
 class _ProductGridDelegate extends SliverGridDelegate {
-  const _ProductGridDelegate({
-    required this.spacing,
-    required this.textBlockHeight,
-  });
+  const _ProductGridDelegate({required this.spacing, required this.textScale});
 
   final double spacing;
-  final double textBlockHeight;
+  final double textScale;
+
+  /// Narrower than this, a card has no room for a price and its buttons.
+  static const _minTileWidth = 132;
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final width = constraints.crossAxisExtent;
     // Material window size classes: compact < 600 <= medium < 840 <= expanded.
-    final columns = width < 600
+    var columns = width < 600
         ? 2
         : width < 840
         ? 3
         : width < 1200
         ? 4
         : 5;
-    final tileWidth = (width - spacing * (columns - 1)) / columns;
-    final tileHeight = tileWidth * 0.8 + textBlockHeight;
+    double tileWidth() => (width - spacing * (columns - 1)) / columns;
+    while (columns > 1 && tileWidth() < _minTileWidth * textScale) {
+      columns--;
+    }
+    // The picture, then two lines of name, the price (which wraps with large
+    // text) and the row of buttons.
+    final picture = tileWidth() * (columns == 1 ? 0.5 : 0.8);
+    final text = (textScale <= 1.2 ? 64 : 86) * textScale + 76;
+    final tileHeight = picture + text;
     return SliverGridRegularTileLayout(
       crossAxisCount: columns,
       mainAxisStride: tileHeight + spacing,
-      crossAxisStride: tileWidth + spacing,
+      crossAxisStride: tileWidth() + spacing,
       childMainAxisExtent: tileHeight,
-      childCrossAxisExtent: tileWidth,
+      childCrossAxisExtent: tileWidth(),
       reverseCrossAxis: axisDirectionIsReversed(constraints.crossAxisDirection),
     );
   }
 
   @override
   bool shouldRelayout(_ProductGridDelegate oldDelegate) =>
-      spacing != oldDelegate.spacing ||
-      textBlockHeight != oldDelegate.textBlockHeight;
+      spacing != oldDelegate.spacing || textScale != oldDelegate.textScale;
 }

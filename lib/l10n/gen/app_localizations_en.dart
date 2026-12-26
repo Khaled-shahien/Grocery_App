@@ -39,7 +39,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading…';
 
   @override
-  String get offlineBanner => 'You\'re offline. Showing saved data.';
+  String get offlineBanner => 'You\'re offline.';
+
+  @override
+  String get offlineBannerSaved =>
+      'You\'re offline. Prices may have changed since the last update.';
+
+  @override
+  String get refreshFailed =>
+      'We couldn\'t refresh the products. You\'re seeing the ones from before.';
 
   @override
   String get errorNetwork =>
@@ -123,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInTitle => 'Welcome back';
 
   @override
-  String get signInSubtitle => 'Sign in to continue shopping';
+  String get signInSubtitle => 'Your cart and favorites, on every phone.';
 
   @override
   String get emailLabel => 'Email';
@@ -153,7 +161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpTitle => 'Create your account';
 
   @override
-  String get signUpSubtitle => 'Fresh groceries, saved to your account.';
+  String get signUpSubtitle => 'Your cart and favorites, on every phone.';
 
   @override
   String get firstNameLabel => 'First name';
@@ -173,6 +181,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInLink => 'Sign in';
+
+  @override
+  String get continueAsGuest => 'Continue without an account';
 
   @override
   String get forgotPasswordTitle => 'Reset password';
@@ -212,27 +223,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNext => 'Next';
 
   @override
-  String get onboardingGetStarted => 'Get started';
+  String get onboardingHaveAccount => 'I have an account';
 
   @override
-  String get onboarding1Title => 'Fresh groceries, every day';
+  String get onboarding1Title => 'Everything for your kitchen';
 
   @override
   String get onboarding1Body =>
-      'Fruits, vegetables and dairy, picked fresh for you.';
+      'Fruit, vegetables, dairy, bread and more, with the price of each.';
 
   @override
-  String get onboarding2Title => 'Fresh, hygienic and natural';
+  String get onboarding2Title => 'A list that follows the shop';
 
   @override
-  String get onboarding2Body => 'Grocery shopping made simple.';
-
-  @override
-  String get onboarding3Title => 'Save it, shop it, repeat';
-
-  @override
-  String get onboarding3Body =>
-      'Keep your favorites and build your cart in seconds.';
+  String get onboarding2Body =>
+      'Add what you need, then tick it off while you shop. No account needed.';
 
   @override
   String onboardingPageLabel(int current, int total) {
@@ -272,13 +277,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search products';
 
   @override
-  String get recommendedTitle => 'Recommended for you';
-
-  @override
   String get categoriesTitle => 'Categories';
 
   @override
   String get trendingDealsTitle => 'Trending deals';
+
+  @override
+  String get topRatedTitle => 'Top rated';
+
+  @override
+  String get yourListTitle => 'Your shopping list';
+
+  @override
+  String yourListSummary(String items, String total) {
+    return '$items · $total';
+  }
+
+  @override
+  String get dealsLoadError => 'We couldn\'t load the deals.';
 
   @override
   String productCount(int count) {
@@ -334,6 +350,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchShowAll => 'Show all products';
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -361,20 +380,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addToCart => 'Add to cart';
 
   @override
+  String get add => 'Add';
+
+  @override
   String addToCartSemantic(String name) {
     return 'Add $name to cart';
   }
 
   @override
-  String addedToCart(String name) {
-    return '$name added to cart';
+  String addToFavorites(String name) {
+    return 'Add $name to favorites';
   }
 
   @override
-  String get addToFavorites => 'Add to favorites';
-
-  @override
-  String get removeFromFavorites => 'Remove from favorites';
+  String removeFromFavorites(String name) {
+    return 'Remove $name from favorites';
+  }
 
   @override
   String ratingLabel(String rating) {
@@ -397,15 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productNotFound => 'This product is no longer available.';
-
-  @override
-  String inCartQuantity(int count) {
-    return '$count in cart';
-  }
-
-  @override
-  String get viewCart => 'View cart';
+  String get unitKg => 'kg';
 
   @override
   String get cartTitle => 'My cart';
@@ -415,34 +428,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartEmptyBody =>
-      'Add products you love and they\'ll show up here.';
+      'Add what you need and it turns into your shopping list.';
 
   @override
   String get browseProducts => 'Browse products';
 
   @override
-  String get subtotal => 'Subtotal';
+  String get total => 'Total';
 
   @override
-  String cartItemCount(int count) {
+  String cartPicked(int picked, int total) {
+    return '$picked of $total picked';
+  }
+
+  @override
+  String get cartAllPicked => 'Everything is in your basket';
+
+  @override
+  String get cartInBasket => 'In your basket';
+
+  @override
+  String tickItem(String name) {
+    return '$name, not picked yet';
+  }
+
+  @override
+  String untickItem(String name) {
+    return '$name, picked';
+  }
+
+  @override
+  String get cartFinish => 'Finish shopping';
+
+  @override
+  String cartFinished(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count products cleared',
+      one: '1 product cleared',
     );
     return '$_temp0';
   }
 
   @override
-  String get checkout => 'Checkout';
+  String get shareList => 'Share list';
 
   @override
-  String get checkoutUnavailableTitle => 'Checkout is coming soon';
+  String shareListLine(String name, int quantity) {
+    return '$name × $quantity';
+  }
 
   @override
-  String get checkoutUnavailableBody =>
-      'Online ordering isn\'t available yet. Your cart is saved to your account, so you can pick up where you left off.';
+  String shareListTotal(String total) {
+    return 'Total: about $total';
+  }
+
+  @override
+  String priceWentUp(String price) {
+    return 'Was $price when you added it';
+  }
 
   @override
   String removedFromCart(String name) {
@@ -479,8 +524,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t update your cart. Please try again.';
 
   @override
+  String get cartLoadError => 'Your cart hasn\'t loaded yet. Try again.';
+
+  @override
+  String get cartMovedToAccount => 'Your cart is now saved to your account.';
+
+  @override
   String get pricesDisclaimer =>
-      'Prices are indicative and will be confirmed at checkout.';
+      'Prices are a guide and can change. Ordering online isn\'t available yet.';
 
   @override
   String get favoritesTitle => 'Favorites';
@@ -505,6 +556,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTitle => 'Profile';
 
   @override
+  String get guestTitle => 'You\'re shopping without an account';
+
+  @override
+  String get guestBody =>
+      'Your cart and favorites stay on this phone. With an account they are on every phone you sign in on.';
+
+  @override
   String get emailVerified => 'Email verified';
 
   @override
@@ -515,6 +573,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshVerification => 'I\'ve verified';
+
+  @override
+  String get stillNotVerified =>
+      'Not verified yet. Open the link in the email first.';
 
   @override
   String verificationSent(String email) {
@@ -586,7 +648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirmBody =>
-      'Your cart and favorites stay saved to your account.';
+      'Your cart and favorites stay in your account. This phone starts with an empty cart.';
 
   @override
   String get accountSection => 'Account';
@@ -622,7 +684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyBody =>
-      'Grocery App (\"we\") respects your privacy.\n\nWhat we collect\n• Account details you provide: first name, last name and email address.\n• Your cart and favorites, so they are available on any device you sign in on.\n• Only if you allow it: anonymous usage statistics and crash reports, used to fix problems and improve the app.\n\nHow we store it\nYour data is stored with Google Firebase (Authentication and Cloud Firestore) and is accessible only to your account. Traffic is encrypted with HTTPS.\n\nWhat we don\'t do\nWe don\'t sell your data or share it with advertisers. The app has no ads and no payment processing.\n\nYour choices\n• Turn usage & crash reports on or off anytime in Profile → Settings.\n• Delete your account and all associated data anytime in Profile → Delete account.\n\nContact\nFor privacy questions, use the contact option on the About screen.';
+      'Grocery App (\"we\") respects your privacy.\n\nWhat we collect\n• Account details you provide: first name, last name and email address.\n• Your cart and favorites, so they are available on any device you sign in on.\n• Without an account, your cart and favorites stay on this phone only.\n• Only if you allow it: anonymous usage statistics and crash reports, used to fix problems and improve the app.\n\nHow we store it\nYour data is stored with Google Firebase (Authentication and Cloud Firestore) and is accessible only to your account. Traffic is encrypted with HTTPS.\n\nWhat we don\'t do\nWe don\'t sell your data or share it with advertisers. The app has no ads and no payment processing.\n\nYour choices\n• Turn usage & crash reports on or off anytime in Profile → Settings.\n• Delete your account and all associated data anytime in Profile → Delete account.\n\nContact\nFor privacy questions, use the contact option on the About screen.';
 
   @override
   String get updateRequiredTitle => 'Update required';

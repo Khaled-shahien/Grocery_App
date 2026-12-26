@@ -67,6 +67,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.onWarningContainer,
     required this.shimmerBase,
     required this.shimmerHighlight,
+    required this.peach,
+    required this.leaf,
+    required this.sand,
+    required this.sky,
   });
 
   static const light = AppColorTokens(
@@ -82,6 +86,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onWarningContainer: Color(0xFF78350F),
     shimmerBase: Color(0xFFE5E7EB),
     shimmerHighlight: Color(0xFFF9FAFB),
+    peach: Color(0xFFFFE7D9),
+    leaf: Color(0xFFDDF3DF),
+    sand: Color(0xFFFFF0C7),
+    sky: Color(0xFFDFEEFA),
   );
 
   static const dark = AppColorTokens(
@@ -97,6 +105,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onWarningContainer: Color(0xFFFEF3C7),
     shimmerBase: Color(0xFF2A2A2A),
     shimmerHighlight: Color(0xFF3A3A3A),
+    peach: Color(0xFF3D2B22),
+    leaf: Color(0xFF203527),
+    sand: Color(0xFF3A321C),
+    sky: Color(0xFF1F303D),
   );
 
   final Color price;
@@ -111,6 +123,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color onWarningContainer;
   final Color shimmerBase;
   final Color shimmerHighlight;
+
+  /// Quiet backgrounds that tell the parts of the shop apart.
+  final Color peach;
+  final Color leaf;
+  final Color sand;
+  final Color sky;
 
   @override
   AppColorTokens copyWith() => this;
@@ -132,6 +150,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onWarningContainer: mix(onWarningContainer, other.onWarningContainer),
       shimmerBase: mix(shimmerBase, other.shimmerBase),
       shimmerHighlight: mix(shimmerHighlight, other.shimmerHighlight),
+      peach: mix(peach, other.peach),
+      leaf: mix(leaf, other.leaf),
+      sand: mix(sand, other.sand),
+      sky: mix(sky, other.sky),
     );
   }
 }

@@ -39,8 +39,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loading => 'جارٍ التحميل…';
 
   @override
-  String get offlineBanner =>
-      'أنت غير متصل بالإنترنت. يتم عرض البيانات المحفوظة.';
+  String get offlineBanner => 'أنت غير متصل بالإنترنت.';
+
+  @override
+  String get offlineBannerSaved =>
+      'أنت غير متصل بالإنترنت. قد تكون الأسعار تغيّرت منذ آخر تحديث.';
+
+  @override
+  String get refreshFailed => 'تعذّر تحديث المنتجات. ما تراه الآن من آخر مرة.';
 
   @override
   String get errorNetwork =>
@@ -125,7 +131,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signInTitle => 'مرحبًا بعودتك';
 
   @override
-  String get signInSubtitle => 'سجّل الدخول لمتابعة التسوق';
+  String get signInSubtitle => 'سلتك ومفضلتك على كل هواتفك.';
 
   @override
   String get emailLabel => 'البريد الإلكتروني';
@@ -155,7 +161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpTitle => 'أنشئ حسابك';
 
   @override
-  String get signUpSubtitle => 'بقالة طازجة محفوظة في حسابك.';
+  String get signUpSubtitle => 'سلتك ومفضلتك على كل هواتفك.';
 
   @override
   String get firstNameLabel => 'الاسم الأول';
@@ -174,6 +180,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signInLink => 'تسجيل الدخول';
+
+  @override
+  String get continueAsGuest => 'المتابعة بدون حساب';
 
   @override
   String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
@@ -213,25 +222,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingNext => 'التالي';
 
   @override
-  String get onboardingGetStarted => 'ابدأ الآن';
+  String get onboardingHaveAccount => 'لديّ حساب';
 
   @override
-  String get onboarding1Title => 'بقالة طازجة كل يوم';
+  String get onboarding1Title => 'كل ما يحتاجه مطبخك';
 
   @override
-  String get onboarding1Body => 'فواكه وخضروات وألبان طازجة مختارة لك.';
+  String get onboarding1Body =>
+      'فواكه وخضروات وألبان وخبز والمزيد، وسعر كل منتج أمامك.';
 
   @override
-  String get onboarding2Title => 'طازجة ونظيفة وطبيعية';
+  String get onboarding2Title => 'قائمة مرتبة حسب الأقسام';
 
   @override
-  String get onboarding2Body => 'التسوق أصبح أسهل.';
-
-  @override
-  String get onboarding3Title => 'احفظ، تسوّق، وكرّر';
-
-  @override
-  String get onboarding3Body => 'احتفظ بمنتجاتك المفضلة وجهّز سلتك في ثوانٍ.';
+  String get onboarding2Body =>
+      'أضف ما تحتاجه، ثم ضع علامة عليه وأنت تتسوق. لا تحتاج إلى حساب.';
 
   @override
   String onboardingPageLabel(int current, int total) {
@@ -271,13 +276,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchHint => 'ابحث عن المنتجات';
 
   @override
-  String get recommendedTitle => 'مقترحات لك';
-
-  @override
   String get categoriesTitle => 'الأقسام';
 
   @override
   String get trendingDealsTitle => 'العروض الرائجة';
+
+  @override
+  String get topRatedTitle => 'الأعلى تقييمًا';
+
+  @override
+  String get yourListTitle => 'قائمة التسوق';
+
+  @override
+  String yourListSummary(String items, String total) {
+    return '$items · $total';
+  }
+
+  @override
+  String get dealsLoadError => 'تعذّر تحميل العروض.';
 
   @override
   String productCount(int count) {
@@ -336,6 +352,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get searchShowAll => 'عرض كل المنتجات';
+
+  @override
   String get clearSearch => 'مسح البحث';
 
   @override
@@ -363,20 +382,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addToCart => 'أضف إلى السلة';
 
   @override
+  String get add => 'أضف';
+
+  @override
   String addToCartSemantic(String name) {
     return 'أضف $name إلى السلة';
   }
 
   @override
-  String addedToCart(String name) {
-    return 'تمت إضافة $name إلى السلة';
+  String addToFavorites(String name) {
+    return 'أضف $name إلى المفضلة';
   }
 
   @override
-  String get addToFavorites => 'أضف إلى المفضلة';
-
-  @override
-  String get removeFromFavorites => 'إزالة من المفضلة';
+  String removeFromFavorites(String name) {
+    return 'إزالة $name من المفضلة';
+  }
 
   @override
   String ratingLabel(String rating) {
@@ -399,15 +420,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get productNotFound => 'هذا المنتج لم يعد متاحًا.';
-
-  @override
-  String inCartQuantity(int count) {
-    return '$count في السلة';
-  }
-
-  @override
-  String get viewCart => 'عرض السلة';
+  String get unitKg => 'كجم';
 
   @override
   String get cartTitle => 'سلتي';
@@ -416,37 +429,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartEmptyTitle => 'سلتك فارغة';
 
   @override
-  String get cartEmptyBody => 'أضف المنتجات التي تحبها وستظهر هنا.';
+  String get cartEmptyBody => 'أضف ما تحتاجه لتتكوّن قائمة تسوقك هنا.';
 
   @override
   String get browseProducts => 'تصفّح المنتجات';
 
   @override
-  String get subtotal => 'المجموع الفرعي';
+  String get total => 'الإجمالي';
 
   @override
-  String cartItemCount(int count) {
+  String cartPicked(int picked, int total) {
+    return 'تم أخذ $picked من $total';
+  }
+
+  @override
+  String get cartAllPicked => 'أخذت كل ما في القائمة';
+
+  @override
+  String get cartInBasket => 'تم أخذها';
+
+  @override
+  String tickItem(String name) {
+    return '$name، لم يؤخذ بعد';
+  }
+
+  @override
+  String untickItem(String name) {
+    return '$name، تم أخذه';
+  }
+
+  @override
+  String get cartFinish => 'إنهاء التسوق';
+
+  @override
+  String cartFinished(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count منتج',
-      many: '$count منتجًا',
-      few: '$count منتجات',
-      two: 'منتجان',
-      one: 'منتج واحد',
+      other: 'تمت إزالة $count منتج',
+      many: 'تمت إزالة $count منتجًا',
+      few: 'تمت إزالة $count منتجات',
+      two: 'تمت إزالة منتجين',
+      one: 'تمت إزالة منتج واحد',
     );
     return '$_temp0';
   }
 
   @override
-  String get checkout => 'إتمام الطلب';
+  String get shareList => 'مشاركة القائمة';
 
   @override
-  String get checkoutUnavailableTitle => 'إتمام الطلب قريبًا';
+  String shareListLine(String name, int quantity) {
+    return '$name × $quantity';
+  }
 
   @override
-  String get checkoutUnavailableBody =>
-      'الطلب عبر الإنترنت غير متاح بعد. سلتك محفوظة في حسابك لتكمل من حيث توقفت.';
+  String shareListTotal(String total) {
+    return 'الإجمالي: حوالي $total';
+  }
+
+  @override
+  String priceWentUp(String price) {
+    return 'كان $price عندما أضفته';
+  }
 
   @override
   String removedFromCart(String name) {
@@ -482,8 +527,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartSyncError => 'تعذّر تحديث سلتك. حاول مرة أخرى.';
 
   @override
+  String get cartLoadError => 'لم تُحمَّل سلتك بعد. حاول مرة أخرى.';
+
+  @override
+  String get cartMovedToAccount => 'سلتك محفوظة الآن في حسابك.';
+
+  @override
   String get pricesDisclaimer =>
-      'الأسعار تقديرية وسيتم تأكيدها عند إتمام الطلب.';
+      'الأسعار استرشادية وقد تتغير. الطلب عبر الإنترنت غير متاح بعد.';
 
   @override
   String get favoritesTitle => 'المفضلة';
@@ -506,6 +557,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileTitle => 'حسابي';
 
   @override
+  String get guestTitle => 'أنت تتسوق بدون حساب';
+
+  @override
+  String get guestBody =>
+      'سلتك ومفضلتك على هذا الهاتف فقط. مع حساب ستجدها على أي هاتف تسجّل الدخول منه.';
+
+  @override
   String get emailVerified => 'البريد الإلكتروني مُفعّل';
 
   @override
@@ -516,6 +574,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get refreshVerification => 'لقد فعّلته';
+
+  @override
+  String get stillNotVerified =>
+      'لم يُفعَّل بعد. افتح الرابط الموجود في الرسالة أولًا.';
 
   @override
   String verificationSent(String email) {
@@ -586,7 +648,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOutConfirmTitle => 'تسجيل الخروج؟';
 
   @override
-  String get signOutConfirmBody => 'ستبقى سلتك ومفضلتك محفوظة في حسابك.';
+  String get signOutConfirmBody =>
+      'ستبقى سلتك ومفضلتك في حسابك، وسيبدأ هذا الهاتف بسلة فارغة.';
 
   @override
   String get accountSection => 'الحساب';
@@ -622,7 +685,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicyBody =>
-      'يحترم متجر البقالة (\"نحن\") خصوصيتك.\n\nما الذي نجمعه\n• بيانات الحساب التي تقدّمها: الاسم الأول واسم العائلة والبريد الإلكتروني.\n• سلتك ومنتجاتك المفضلة، لتكون متاحة على أي جهاز تسجّل الدخول منه.\n• فقط إذا سمحت بذلك: إحصاءات استخدام وتقارير أعطال مجهولة الهوية لإصلاح المشكلات وتحسين التطبيق.\n\nكيف نخزّنها\nتُخزَّن بياناتك لدى Google Firebase (المصادقة وCloud Firestore) ولا يمكن الوصول إليها إلا من حسابك. ويتم تشفير الاتصال باستخدام HTTPS.\n\nما الذي لا نفعله\nلا نبيع بياناتك ولا نشاركها مع المعلنين. لا يحتوي التطبيق على إعلانات أو عمليات دفع.\n\nخياراتك\n• يمكنك تشغيل مشاركة بيانات الاستخدام والأعطال أو إيقافها في أي وقت من حسابي ← الإعدادات.\n• يمكنك حذف حسابك وجميع بياناته في أي وقت من حسابي ← حذف الحساب.\n\nالتواصل\nلأي استفسار عن الخصوصية، استخدم خيار التواصل في صفحة عن التطبيق.';
+      'يحترم متجر البقالة (\"نحن\") خصوصيتك.\n\nما الذي نجمعه\n• بيانات الحساب التي تقدّمها: الاسم الأول واسم العائلة والبريد الإلكتروني.\n• سلتك ومنتجاتك المفضلة، لتكون متاحة على أي جهاز تسجّل الدخول منه.\n• بدون حساب تبقى سلتك ومفضلتك على هذا الهاتف فقط.\n• فقط إذا سمحت بذلك: إحصاءات استخدام وتقارير أعطال مجهولة الهوية لإصلاح المشكلات وتحسين التطبيق.\n\nكيف نخزّنها\nتُخزَّن بياناتك لدى Google Firebase (المصادقة وCloud Firestore) ولا يمكن الوصول إليها إلا من حسابك. ويتم تشفير الاتصال باستخدام HTTPS.\n\nما الذي لا نفعله\nلا نبيع بياناتك ولا نشاركها مع المعلنين. لا يحتوي التطبيق على إعلانات أو عمليات دفع.\n\nخياراتك\n• يمكنك تشغيل مشاركة بيانات الاستخدام والأعطال أو إيقافها في أي وقت من حسابي ← الإعدادات.\n• يمكنك حذف حسابك وجميع بياناته في أي وقت من حسابي ← حذف الحساب.\n\nالتواصل\nلأي استفسار عن الخصوصية، استخدم خيار التواصل في صفحة عن التطبيق.';
 
   @override
   String get updateRequiredTitle => 'تحديث مطلوب';
