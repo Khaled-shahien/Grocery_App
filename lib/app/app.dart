@@ -60,7 +60,6 @@ class _GroceryAppState extends State<GroceryApp> {
       authRepository: locator<AuthRepository>(),
       profileRepository: locator<ProfileRepository>(),
       crashReporter: crashReporter,
-      analytics: analytics,
     );
     _appStatus = AppStatusCubit(
       repository: locator<AppStatusRepository>(),

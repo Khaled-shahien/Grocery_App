@@ -31,6 +31,8 @@ class FakeAuthRepository implements AuthRepository {
     _users.add(user);
   }
 
+  void emitError(Object error) => _users.addError(error);
+
   Result<T> _result<T>(T value) {
     final failure = nextFailure;
     return failure == null ? Success(value) : Err(failure);

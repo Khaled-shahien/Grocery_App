@@ -1,6 +1,7 @@
 /// Product analytics, decoupled from any SDK.
 ///
-/// Events carry ids and amounts only, never names, emails or other PII.
+/// Events carry product ids and amounts only. Nothing in them says who the
+/// person is: no account id, name or email.
 /// The Firebase implementation only sends when the user has consented.
 abstract interface class AnalyticsService {
   Future<void> logSignUp();
@@ -25,8 +26,6 @@ abstract interface class AnalyticsService {
     required int itemCount,
     required int subtotalMinor,
   });
-
-  Future<void> setUserId(String? userId);
 
   Future<void> setCollectionEnabled({required bool enabled});
 }
@@ -65,9 +64,6 @@ class NoopAnalyticsService implements AnalyticsService {
     required int itemCount,
     required int subtotalMinor,
   }) async {}
-
-  @override
-  Future<void> setUserId(String? userId) async {}
 
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async {}

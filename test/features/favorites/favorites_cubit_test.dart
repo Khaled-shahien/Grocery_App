@@ -24,7 +24,6 @@ void main() {
       authRepository: auth,
       profileRepository: FakeProfileRepository(),
       crashReporter: RecordingCrashReporter(),
-      analytics: analytics,
     );
     cubit = FavoritesCubit(
       repository: repo,

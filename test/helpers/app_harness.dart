@@ -17,7 +17,6 @@ class AppHarness {
       authRepository: auth,
       profileRepository: profiles,
       crashReporter: RecordingCrashReporter(),
-      analytics: analytics,
     );
     cart = CartCubit(repository: carts, session: session, analytics: analytics);
     favorites = FavoritesCubit(

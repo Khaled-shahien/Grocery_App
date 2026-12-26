@@ -4,7 +4,6 @@ import 'package:grocery_app/core/observability/crash_reporter.dart';
 /// Records everything reported, for assertions.
 class RecordingCrashReporter implements CrashReporter {
   final errors = <Object>[];
-  final userIds = <String?>[];
   bool? collectionEnabled;
 
   @override
@@ -14,9 +13,6 @@ class RecordingCrashReporter implements CrashReporter {
     bool fatal = false,
     String? reason,
   }) async => errors.add(error);
-
-  @override
-  Future<void> setUserId(String? userId) async => userIds.add(userId);
 
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async =>

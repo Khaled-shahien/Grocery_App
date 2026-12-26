@@ -95,7 +95,6 @@ void main() {
         authRepository: auth,
         profileRepository: FakeProfileRepository(),
         crashReporter: RecordingCrashReporter(),
-        analytics: RecordingAnalytics(),
       );
       cart = CartCubit(
         repository: carts,

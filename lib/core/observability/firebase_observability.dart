@@ -27,11 +27,6 @@ class FirebaseCrashReporter implements CrashReporter {
     );
   }
 
-  /// The pseudonymous Firebase uid, never the email.
-  @override
-  Future<void> setUserId(String? userId) =>
-      _crashlytics.setUserIdentifier(userId ?? '');
-
   /// Never collects from debug builds.
   @override
   Future<void> setCollectionEnabled({required bool enabled}) =>
@@ -95,9 +90,10 @@ class FirebaseAnalyticsService implements AnalyticsService {
   );
 
   @override
-  Future<void> setUserId(String? userId) => _analytics.setUserId(id: userId);
-
-  @override
-  Future<void> setCollectionEnabled({required bool enabled}) =>
-      _analytics.setAnalyticsCollectionEnabled(enabled);
+  Future<void> setCollectionEnabled({required bool enabled}) async {
+    // Version 1.1.0 attached the account id, and Analytics keeps it on the
+    // phone until it is cleared. The statistics are meant to be anonymous.
+    await _analytics.setUserId();
+    await _analytics.setAnalyticsCollectionEnabled(enabled);
+  }
 }

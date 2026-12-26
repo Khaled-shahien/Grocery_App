@@ -28,7 +28,6 @@ void main() {
     authRepository: auth,
     profileRepository: profiles,
     crashReporter: crash,
-    analytics: analytics,
   );
 
   group('SessionCubit', () {
@@ -62,8 +61,29 @@ void main() {
             .having((s) => s.profile?.fullName, 'fullName', 'Alice Smith'),
         const SessionState.unauthenticated(),
       ],
-      verify: (_) => expect(crash.userIds, ['alice', null]),
     );
+
+    test(
+      'a broken account stream does not leave the app on the splash',
+      () async {
+        final cubit = buildSession();
+        auth.emitError(StateError('storage'));
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state.status, SessionStatus.unauthenticated);
+        expect(crash.errors, hasLength(1));
+        await cubit.close();
+      },
+    );
+
+    test('a later stream error does not sign anybody out', () async {
+      final cubit = buildSession();
+      auth.emitUser(alice);
+      await Future<void>.delayed(Duration.zero);
+      auth.emitError(StateError('storage'));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.uid, 'alice');
+      await cubit.close();
+    });
 
     test('falls back to the email prefix when there is no profile', () {
       expect(const SessionState.authenticated(alice).displayName, 'alice');
