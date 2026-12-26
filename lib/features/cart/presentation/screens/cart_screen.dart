@@ -137,6 +137,20 @@ class _ShoppingListView extends StatelessWidget {
               _SectionTitle(title: l10n.cartInBasket),
               for (final line in list.picked) _Line(line: line),
             ],
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                spacing.lg,
+                spacing.lg,
+                spacing.lg,
+                0,
+              ),
+              child: Text(
+                l10n.pricesDisclaimer,
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -489,12 +503,6 @@ class _ListSummary extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  Text(
-                    l10n.pricesDisclaimer,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   if (list.picked.isNotEmpty) ...[

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -227,21 +229,40 @@ class RatingLabel extends StatelessWidget {
 
 /// Sliver grid of [ProductCard]s with responsive columns.
 class SliverProductGrid extends StatelessWidget {
-  const SliverProductGrid({required this.products, super.key});
+  const SliverProductGrid({required this.products, super.key})
+    : _isPreview = false;
+
+  /// The first products only: two rows without a gap at the end, whatever the
+  /// width of the screen. Four products where one fits in a row.
+  const SliverProductGrid.preview({required this.products, super.key})
+    : _isPreview = true;
 
   final List<Product> products;
+  final bool _isPreview;
+
+  static int _previewCount(int columns, int available) {
+    final count = min(columns == 1 ? 4 : columns * 2, available);
+    return count < columns ? count : count - count % columns;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.spacing;
+    final delegate = productGridDelegate(context);
     return SliverPadding(
-      padding: EdgeInsets.all(spacing.lg),
-      sliver: SliverGrid.builder(
-        gridDelegate: productGridDelegate(context),
-        itemCount: products.length,
-        itemBuilder: (context, index) => ProductCard(
-          key: ValueKey(products[index].id),
-          product: products[index],
+      padding: EdgeInsets.all(context.spacing.lg),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) => SliverGrid.builder(
+          gridDelegate: delegate,
+          itemCount: _isPreview
+              ? _previewCount(
+                  delegate.columnsFor(constraints.crossAxisExtent),
+                  products.length,
+                )
+              : products.length,
+          itemBuilder: (context, index) => ProductCard(
+            key: ValueKey(products[index].id),
+            product: products[index],
+          ),
         ),
       ),
     );

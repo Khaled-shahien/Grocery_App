@@ -4,6 +4,8 @@ import 'package:grocery_app/core/error/failure.dart';
 import 'package:grocery_app/core/error/result.dart';
 import 'package:grocery_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:grocery_app/features/catalog/presentation/screens/product_details_screen.dart';
+import 'package:grocery_app/features/catalog/presentation/widgets/product_card.dart';
+import 'package:grocery_app/features/home/domain/entities/home_feed.dart';
 import 'package:grocery_app/features/home/presentation/screens/home_screen.dart';
 import 'package:grocery_app/features/profile/presentation/profile_screen.dart';
 
@@ -212,5 +214,22 @@ void main() {
     // With the banner under the clock, not for the clock either.
     await app.setOnline(tester, online: false);
     expect(padding(), EdgeInsets.zero);
+  });
+
+  testWidgets('previews fill whole rows on every screen', (tester) async {
+    addTearDown(tester.view.reset);
+    for (final (width, count) in [(411.0, 4), (700.0, 6), (1000.0, 4)]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, 3000);
+      await tester.pumpWidget(const SizedBox());
+      final app = LaunchedApp();
+      app.homeStore.result = Success(
+        HomeFeed(deals: [for (var i = 0; i < 6; i++) product('deal$i')]),
+      );
+      app.catalogStore.result = Success(catalog({}));
+      await app.startAsGuest(tester);
+      expect(find.byType(ProductCard), findsNWidgets(count), reason: '$width');
+    }
   });
 }

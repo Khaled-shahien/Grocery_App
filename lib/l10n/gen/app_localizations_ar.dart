@@ -42,8 +42,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offlineBanner => 'أنت غير متصل بالإنترنت.';
 
   @override
-  String get offlineBannerSaved =>
-      'أنت غير متصل بالإنترنت. قد تكون الأسعار تغيّرت منذ آخر تحديث.';
+  String get offlineBannerSaved => 'بدون إنترنت. الأسعار من آخر تحديث.';
 
   @override
   String get refreshFailed => 'تعذّر تحديث المنتجات. ما تراه الآن من آخر مرة.';

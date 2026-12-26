@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBannerSaved.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. Prices may have changed since the last update.'**
+  /// **'Offline. Prices are from the last update.'**
   String get offlineBannerSaved;
 
   /// No description provided for @refreshFailed.

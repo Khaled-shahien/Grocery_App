@@ -42,8 +42,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineBanner => 'You\'re offline.';
 
   @override
-  String get offlineBannerSaved =>
-      'You\'re offline. Prices may have changed since the last update.';
+  String get offlineBannerSaved => 'Offline. Prices are from the last update.';
 
   @override
   String get refreshFailed =>

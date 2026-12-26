@@ -150,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       if (deals != null)
-        SliverProductGrid(products: deals.take(_previewCount).toList())
+        SliverProductGrid.preview(products: deals)
       else if (home.status == LoadStatus.failure)
         SliverToBoxAdapter(
           child: RetryCard(
@@ -176,12 +176,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (rated.isEmpty) return const [];
     return [
       SliverToBoxAdapter(child: SectionHeader(title: l10n.topRatedTitle)),
-      SliverProductGrid(products: rated.take(_previewCount).toList()),
+      SliverProductGrid.preview(products: rated),
     ];
   }
 }
 
-/// Greeting and search on the brand color, up to the top of the screen.
 /// Keeps the color of the header behind the clock and the battery, so that the
 /// page does not scroll through them.
 class _StatusBarStrip extends StatelessWidget {
@@ -203,6 +202,7 @@ class _StatusBarStrip extends StatelessWidget {
   }
 }
 
+/// Greeting and search on the brand color, up to the top of the screen.
 class _Header extends StatelessWidget {
   const _Header({required this.greeting});
 

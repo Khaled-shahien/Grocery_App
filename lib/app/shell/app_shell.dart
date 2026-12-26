@@ -152,8 +152,17 @@ class _AppShellState extends State<AppShell> {
       (Icons.person_outline_rounded, Icons.person_rounded, l10n.navProfile, 0),
     ];
 
+    // The number grows with large text only so far: beyond that it would hide
+    // the icon it belongs to.
     Widget badged(IconData icon, int count) =>
-        Badge.count(count: count, isLabelVisible: count > 0, child: Icon(icon));
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: Badge.count(
+            count: count,
+            isLabelVisible: count > 0,
+            child: Icon(icon),
+          ),
+        );
 
     final offline = context.select<ConnectivityCubit, bool>(
       (cubit) => cubit.state == ConnectivityStatus.offline,

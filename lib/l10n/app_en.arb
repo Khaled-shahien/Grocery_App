@@ -12,7 +12,7 @@
   "back": "Back",
   "loading": "Loading…",
   "offlineBanner": "You're offline.",
-  "offlineBannerSaved": "You're offline. Prices may have changed since the last update.",
+  "offlineBannerSaved": "Offline. Prices are from the last update.",
   "refreshFailed": "We couldn't refresh the products. You're seeing the ones from before.",
 
   "errorNetwork": "No internet connection. Check your connection and try again.",
