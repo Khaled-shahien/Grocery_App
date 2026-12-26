@@ -20,7 +20,7 @@ Reference answers for the Google Play **Data safety** form and Apple **App Priva
 - Data is encrypted in transit (HTTPS only; Android blocks cleartext in release, iOS ATS has no exceptions).
 - Users can delete their account and all its data in the app: Profile → Delete account (re-authentication → Firestore purge → auth deletion).
 - Firestore access is restricted to the owning user by security rules (`firestore.rules`).
-- Local data in SharedPreferences/NSUserDefaults: UI flags, the last catalog, which list items are ticked off and, without an account, the cart and favorites. Nothing in it names a person. Android cloud/device-transfer backup is disabled.
+- Local data in SharedPreferences/NSUserDefaults: UI flags, the last catalog, which list items are ticked off and, without an account, the cart and favorites. Products that wait to be added to an account are filed under its opaque id. Nothing in it names a person. Android cloud/device-transfer backup is disabled.
 
 ## Google Play: Data safety answers
 - Does your app collect or share user data? **Yes, collects; does not share.**

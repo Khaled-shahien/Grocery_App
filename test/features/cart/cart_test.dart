@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grocery_app/core/error/failure.dart';
-import 'package:grocery_app/core/money/money.dart';
 import 'package:grocery_app/features/auth/presentation/session/session_cubit.dart';
 import 'package:grocery_app/features/cart/domain/entities/cart.dart';
 import 'package:grocery_app/features/cart/presentation/cubit/cart_cubit.dart';
@@ -13,22 +14,23 @@ Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   group('Cart entity', () {
-    test('subtotal and unit count are exact integer sums', () {
-      final cart = Cart([
-        cartItem('a', quantity: 3, priceMinor: 1999),
-        cartItem('b', quantity: 2, priceMinor: 1),
-      ]);
-      expect(cart.subtotal, const Money(5999));
-      expect(cart.unitCount, 5);
-      expect(cart.quantityOf('a'), 3);
-      expect(cart.quantityOf('zzz'), 0);
+    test('two carts become one with the larger quantities', () {
+      final both = Cart([
+        cartItem('a', quantity: 2),
+        cartItem('b', quantity: 5),
+      ]).mergedWith(Cart([cartItem('b', quantity: 3), cartItem('c')]));
+      expect(
+        {for (final item in both.items) item.productId: item.quantity},
+        {'a': 2, 'b': 5, 'c': 1},
+      );
+      expect(both.unitCount, 8);
+      expect(both.mergedWith(both), both);
     });
 
     test('quantity is clamped to 1..99', () {
       final item = cartItem('a');
       expect(item.copyWith(quantity: 0).quantity, 1);
       expect(item.copyWith(quantity: 500).quantity, 99);
-      expect(item.copyWith(quantity: 99).canIncrement, isFalse);
     });
 
     test('localized name falls back to Arabic', () {
@@ -218,16 +220,18 @@ void main() {
         repo.failWrites = const NetworkFailure();
         await signIn();
         await settle();
-        expect(phone.guestCart.quantityOf('a'), 1);
+        expect(phone.waiting['alice']!.quantityOf('a'), 1);
         expect(cubit.state.movedToAccountCount, 0);
-        // Waiting for a connection is nothing to complain about.
+        // Waiting for a connection is no error, but the page can say it.
         expect(cubit.state.syncFailureCount, 0);
+        expect(cubit.state.waitingCount, 1);
 
         repo.failWrites = null;
         await cubit.moveGuestCart();
         await settle();
         expect(cubit.state.cart.quantityOf('a'), 1);
-        expect(phone.guestCart.isEmpty, isTrue);
+        expect(cubit.state.waitingCount, 0);
+        expect(phone.waiting['alice']!.isEmpty, isTrue);
       });
 
       test('a refused move is reported and loses nothing', () async {
@@ -237,8 +241,80 @@ void main() {
         await signIn();
         await settle();
         expect(cubit.state.syncFailureCount, 1);
-        expect(phone.guestCart.quantityOf('a'), 1);
+        expect(phone.waiting['alice']!.quantityOf('a'), 1);
       });
+    });
+
+    group('a move that has to wait', () {
+      setUp(() async {
+        await asGuest();
+        cubit.add(product('milk'));
+        repo.failWrites = const NetworkFailure();
+        await signIn();
+        repo.failWrites = null;
+      });
+
+      test('is for the account it was started for, and no other', () async {
+        await asGuest();
+        expect(cubit.state.cart.isEmpty, isTrue, reason: 'as promised');
+
+        await signIn('bob');
+        await settle();
+        expect(repo.itemsOf('bob'), isEmpty);
+
+        await asGuest();
+        await signIn();
+        await settle();
+        expect(repo.itemsOf('alice').single.productId, 'milk');
+        expect(cubit.state.cart.quantityOf('milk'), 1);
+      });
+
+      test('does not swallow what the next guest collects', () async {
+        await asGuest();
+        cubit.add(product('bread'));
+        await signIn();
+        await settle();
+        expect(
+          repo.itemsOf('alice').map((item) => item.productId),
+          unorderedEquals(['milk', 'bread']),
+        );
+      });
+    });
+
+    test('a move that hangs does not block the next account', () async {
+      await asGuest();
+      cubit.add(product('milk'));
+      final gate = repo.mergeGate = Completer<void>();
+      await signIn();
+      await asGuest();
+      cubit.add(product('bread'));
+      repo.mergeGate = null;
+      await signIn('bob');
+      await settle();
+      expect(repo.itemsOf('bob').single.productId, 'bread');
+
+      gate.complete();
+      await settle();
+      await settle();
+      expect(repo.itemsOf('alice').single.productId, 'milk');
+      expect(repo.itemsOf('bob').single.productId, 'bread');
+      expect(cubit.state.movedToAccountCount, 1);
+    });
+
+    test('a broken stream stays a failure when the cart is changed', () async {
+      await signIn();
+      cubit
+        ..add(product('a'))
+        ..add(product('b'));
+      await settle();
+      repo.failStream('alice', const PermissionFailure());
+      await settle();
+      expect(cubit.state.status, CartStatus.failure);
+
+      final undo = cubit.remove('a')!;
+      expect(cubit.state.failure, const PermissionFailure());
+      undo();
+      expect(cubit.state.failure, const PermissionFailure());
     });
 
     group('ticking off', () {
@@ -300,6 +376,22 @@ void main() {
         await signIn();
         await settle();
         expect(cubit.state.ticked, {'a'});
+      });
+
+      test('goes when another phone takes the product away', () async {
+        repo.seed('alice', [cartItem('a'), cartItem('b')]);
+        await signIn();
+        cubit
+          ..toggleTicked('a')
+          ..toggleTicked('b');
+        repo.seed('alice', [cartItem('b')]);
+        await settle();
+        expect(cubit.state.ticked, {'b'});
+        expect(phone.ticked, {'b'});
+
+        repo.seed('alice', [cartItem('a'), cartItem('b')]);
+        await settle();
+        expect(cubit.state.ticked, {'b'});
       });
 
       test('ticks do not outlive the account they belong to', () async {

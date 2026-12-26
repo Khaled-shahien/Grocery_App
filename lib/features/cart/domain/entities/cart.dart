@@ -41,10 +41,6 @@ class CartItem extends Equatable {
   final int quantity;
   final String? unit;
 
-  Money get lineTotal => unitPrice * quantity;
-
-  bool get canIncrement => quantity < maxQuantity;
-
   String localizedName(String languageCode) =>
       languageCode == 'en' && (nameEn?.isNotEmpty ?? false) ? nameEn! : name;
 
@@ -82,12 +78,22 @@ class Cart extends Equatable {
   /// Total number of units (sum of quantities).
   int get unitCount => items.fold(0, (sum, item) => sum + item.quantity);
 
-  Money get subtotal => items.map((item) => item.lineTotal).sum();
-
   CartItem? itemFor(String productId) =>
       items.where((item) => item.productId == productId).firstOrNull;
 
   int quantityOf(String productId) => itemFor(productId)?.quantity ?? 0;
+
+  /// Both carts in one. A product that is in both keeps the larger quantity.
+  Cart mergedWith(Cart other) => Cart([
+    for (final item in items)
+      if (other.itemFor(item.productId) case final twin?
+          when twin.quantity > item.quantity)
+        twin
+      else
+        item,
+    for (final item in other.items)
+      if (itemFor(item.productId) == null) item,
+  ]);
 
   @override
   List<Object?> get props => [items];

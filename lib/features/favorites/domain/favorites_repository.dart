@@ -10,8 +10,8 @@ abstract interface class FavoritesRepository {
 
   Future<Result<void>> remove(String uid, String productId);
 
-  /// Adds the [products] that are not there yet, so doing it twice changes
-  /// nothing.
+  /// Adds the [products] that are not there yet, so doing it again right away
+  /// changes nothing.
   Future<Result<void>> addAll(String uid, List<Product> products);
 }
 
@@ -21,4 +21,9 @@ abstract interface class GuestFavoritesStore {
   List<Product> read();
 
   Future<void> write(List<Product> favorites);
+
+  /// What is on its way into the account [uid]; see `CartPhoneStore`.
+  List<Product> readWaiting(String uid);
+
+  Future<void> writeWaiting(String uid, List<Product> favorites);
 }

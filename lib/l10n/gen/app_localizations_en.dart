@@ -702,4 +702,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get maintenanceBody =>
       'The app is under maintenance. Please try again soon.';
+
+  @override
+  String cartWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count products you picked before signing in aren\'t in your account yet. They\'re safe on this phone.',
+      one:
+          '1 product you picked before signing in isn\'t in your account yet. It\'s safe on this phone.',
+    );
+    return '$_temp0';
+  }
 }

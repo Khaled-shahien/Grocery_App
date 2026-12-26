@@ -40,24 +40,50 @@ class CartScreen extends StatelessWidget {
         title: Text(l10n.cartTitle),
         actions: [if (showList) _ShareButton(list: list)],
       ),
-      body: switch (state.status) {
-        CartStatus.loading => const LoadingView(),
-        CartStatus.failure => ErrorView(
-          failure: state.failure!,
-          onRetry: context.read<CartCubit>().retry,
-        ),
-        CartStatus.ready when !showList => EmptyView(
-          icon: Icons.shopping_basket_outlined,
-          title: l10n.cartEmptyTitle,
-          message: l10n.cartEmptyBody,
-          action: FilledButton(
-            onPressed: () => context.go(AppRoutes.home),
-            child: Text(l10n.browseProducts),
+      body: _WithWaiting(
+        count: state.waitingCount,
+        child: switch (state.status) {
+          CartStatus.loading => const LoadingView(),
+          CartStatus.failure => ErrorView(
+            failure: state.failure!,
+            onRetry: context.read<CartCubit>().retry,
           ),
-        ),
-        CartStatus.ready => _ShoppingListView(list: list),
-      },
+          CartStatus.ready when !showList => EmptyView(
+            icon: Icons.shopping_basket_outlined,
+            title: l10n.cartEmptyTitle,
+            message: l10n.cartEmptyBody,
+            action: FilledButton(
+              onPressed: () => context.go(AppRoutes.home),
+              child: Text(l10n.browseProducts),
+            ),
+          ),
+          CartStatus.ready => _ShoppingListView(list: list),
+        },
+      ),
       bottomNavigationBar: showList ? _ListSummary(list: list) : null,
+    );
+  }
+}
+
+/// Says so while products from before signing in still have to reach the
+/// account. Without it they would seem to be gone.
+class _WithWaiting extends StatelessWidget {
+  const _WithWaiting({required this.count, required this.child});
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) return child;
+    return Column(
+      children: [
+        RetryCard(
+          message: context.l10n.cartWaiting(count),
+          onRetry: context.read<CartCubit>().moveGuestCart,
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }

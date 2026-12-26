@@ -243,5 +243,7 @@
   "updateRequiredBody": "This version is no longer supported. Please update to continue.",
   "updateNow": "Update now",
   "maintenanceTitle": "We'll be right back",
-  "maintenanceBody": "The app is under maintenance. Please try again soon."
+  "maintenanceBody": "The app is under maintenance. Please try again soon.",
+  "cartWaiting": "{count, plural, =1{1 product you picked before signing in isn't in your account yet. It's safe on this phone.} other{{count} products you picked before signing in aren't in your account yet. They're safe on this phone.}}",
+  "@cartWaiting": {"placeholders": {"count": {"type": "int"}}}
 }

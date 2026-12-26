@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:grocery_app/app/router/app_routes.dart';
 import 'package:grocery_app/core/error/failure.dart';
 import 'package:grocery_app/core/error/result.dart';
+import 'package:grocery_app/features/app_status/domain/app_status_config.dart';
 import 'package:grocery_app/features/auth/domain/entities/app_user.dart';
 
 import '../helpers/builders.dart';
@@ -12,8 +13,17 @@ import '../helpers/launch_app.dart';
 
 typedef _Prepare = void Function(LaunchedApp app);
 
-/// Every page, with the state that shows most of it.
+/// Every page for someone without an account, in the state that shows most.
 final _pages = <String, (String, _Prepare)>{
+  'introduction': (AppRoutes.onboarding, (app) => app.introductionSeen = false),
+  'maintenance': (
+    AppRoutes.maintenance,
+    (app) => app.appStatus = const AppStatusConfig(maintenanceMode: true),
+  ),
+  'forced update': (
+    AppRoutes.updateRequired,
+    (app) => app.appStatus = const AppStatusConfig(minSupportedBuild: 2),
+  ),
   'home': (AppRoutes.home, _withList),
   'home without internet': (
     AppRoutes.home,
@@ -79,8 +89,10 @@ void main() {
       app.auth.emitUser(user);
       await tester.settle();
     }
-    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first))
+      ..go(route);
     await tester.settle();
+    expect(router.state.uri.path, route);
     return app;
   }
 
@@ -156,22 +168,29 @@ void main() {
     });
   }
 
-  for (final (language, theme) in looks) {
-    testWidgets('profile can be used by everyone ($language)', (tester) async {
-      await check(
+  const accountPages = [AppRoutes.profile, AppRoutes.welcome];
+  for (final route in accountPages) {
+    for (final (language, theme) in looks) {
+      testWidgets('$route of an account can be used by everyone ($language)', (
         tester,
-        AppRoutes.profile,
-        (_) {},
-        language: language,
-        theme: theme,
-        user: alice,
-      );
+      ) async {
+        await check(
+          tester,
+          route,
+          (_) {},
+          language: language,
+          theme: theme,
+          user: alice,
+        );
+      });
+    }
+
+    testWidgets('$route of an account fits a small phone with large text', (
+      tester,
+    ) async {
+      await checkSmall(tester, route, (_) {}, user: alice);
     });
   }
-
-  testWidgets('profile fits a small phone with large text', (tester) async {
-    await checkSmall(tester, AppRoutes.profile, (_) {}, user: alice);
-  });
 
   testWidgets('every page fits a tablet', (tester) async {
     for (final MapEntry(key: name, value: (route, prepare)) in _pages.entries) {

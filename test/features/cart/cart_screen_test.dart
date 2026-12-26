@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grocery_app/core/error/failure.dart';
 import 'package:grocery_app/core/error/result.dart';
 import 'package:grocery_app/features/cart/presentation/screens/cart_screen.dart';
 
@@ -64,6 +65,27 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(app.carts.itemsOf('alice').single.productId, 'a');
+  });
+
+  testWidgets('says when products still wait for the account', (tester) async {
+    final app = newApp();
+    await app.pump(tester, const CartScreen());
+    await app.asGuest(tester);
+    app.cart.add(product('a'));
+    app.carts.failWrites = const NetworkFailure();
+    await app.signIn(tester);
+    await tester.pump();
+    expect(find.text(l10nEn.cartWaiting(1)), findsOneWidget);
+    expect(find.text(l10nEn.cartEmptyTitle), findsOneWidget);
+
+    app.carts.failWrites = null;
+    await tester.tap(find.text(l10nEn.retry));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10nEn.cartWaiting(1)), findsNothing);
+    expect(app.carts.itemsOf('alice').single.productId, 'a');
+    expect(find.text(l10nEn.cartEmptyTitle), findsNothing);
   });
 
   testWidgets('ticking moves a product to the basket and back', (tester) async {

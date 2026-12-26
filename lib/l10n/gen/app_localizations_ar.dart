@@ -702,4 +702,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get maintenanceBody => 'التطبيق قيد الصيانة. حاول مرة أخرى بعد قليل.';
+
+  @override
+  String cartWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count منتج اخترته قبل تسجيل الدخول لم يصل إلى حسابك بعد. هو محفوظ على هذا الهاتف.',
+      many:
+          '$count منتجًا اخترته قبل تسجيل الدخول لم يصل إلى حسابك بعد. هو محفوظ على هذا الهاتف.',
+      few:
+          '$count منتجات اخترتها قبل تسجيل الدخول لم تصل إلى حسابك بعد. هي محفوظة على هذا الهاتف.',
+      two:
+          'منتجان اخترتهما قبل تسجيل الدخول لم يصلا إلى حسابك بعد. هما محفوظان على هذا الهاتف.',
+      one:
+          'منتج واحد اخترته قبل تسجيل الدخول لم يصل إلى حسابك بعد. هو محفوظ على هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
 }

@@ -120,6 +120,12 @@ class FakeCartRepository implements CartRepository {
   Failure? failWrites;
   int writes = 0;
 
+  /// When set, a merge waits for it, like one that Firestore has queued.
+  Completer<void>? mergeGate;
+
+  void failStream(String uid, Failure failure) =>
+      _controllers[uid]!.addError(failure);
+
   void seed(String uid, List<CartItem> items) {
     _carts[uid] = [...items];
     _push(uid);
@@ -168,6 +174,7 @@ class FakeCartRepository implements CartRepository {
 
   @override
   Future<Result<void>> mergeItems(String uid, List<CartItem> items) async {
+    await mergeGate?.future;
     if (failWrites case final failure?) return Err(failure);
     final present = _carts.putIfAbsent(uid, () => []);
     for (final item in items) {
@@ -196,6 +203,14 @@ class FakeCartPhoneStore implements CartPhoneStore {
   @override
   Future<void> writeGuestCart(Cart cart) async => guestCart = cart;
 
+  final waiting = <String, Cart>{};
+
+  @override
+  Cart readWaiting(String uid) => waiting[uid] ?? const Cart.empty();
+
+  @override
+  Future<void> writeWaiting(String uid, Cart cart) async => waiting[uid] = cart;
+
   @override
   Set<String> readTicked() => ticked;
 
@@ -207,6 +222,12 @@ class FakeFavoritesRepository implements FavoritesRepository {
   final _favorites = <String, List<Product>>{};
   final _controllers = <String, StreamController<List<Product>>>{};
   Failure? failWrites;
+
+  /// When set, a merge waits for it, like one that Firestore has queued.
+  Completer<void>? mergeGate;
+
+  void failStream(String uid, Failure failure) =>
+      _controllers[uid]!.addError(failure);
 
   void _push(String uid) =>
       _controllers[uid]?.add(List.unmodifiable(_favorites[uid] ?? const []));
@@ -247,6 +268,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
 
   @override
   Future<Result<void>> addAll(String uid, List<Product> products) async {
+    await mergeGate?.future;
     if (failWrites case final failure?) return Err(failure);
     final present = _favorites.putIfAbsent(uid, () => []);
     for (final product in products) {
@@ -268,4 +290,13 @@ class FakeGuestFavoritesStore implements GuestFavoritesStore {
   @override
   Future<void> write(List<Product> favorites) async =>
       this.favorites = favorites;
+
+  final waiting = <String, List<Product>>{};
+
+  @override
+  List<Product> readWaiting(String uid) => waiting[uid] ?? const [];
+
+  @override
+  Future<void> writeWaiting(String uid, List<Product> favorites) async =>
+      waiting[uid] = favorites;
 }

@@ -12,7 +12,7 @@ flutter build appbundle --flavor prod --dart-define-from-file=config/prod.json \
 |---|---|
 | `FLAVOR` | `dev`, `staging` or `prod`. It must match `--flavor`. It selects the Firebase project and App Check providers. |
 | `PRODUCTS_API_BASE_URL` | Base URL of the catalog API (HTTPS, trailing slash). |
-| `HOME_API_BASE_URL` | Base URL of the home (recommended / trending) API. |
+| `HOME_API_BASE_URL` | Base URL of the home (trending deals) API. |
 | `PRIVACY_POLICY_URL` | Public privacy-policy page. If empty, the app shows its built-in policy text. |
 | `SUPPORT_EMAIL` | Contact address shown on the About screen. Optional. |
 

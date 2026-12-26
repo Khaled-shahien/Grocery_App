@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grocery_app/core/error/failure.dart';
 import 'package:grocery_app/core/error/result.dart';
@@ -19,6 +18,7 @@ class FavoritesState extends Equatable {
     this.failure,
     this.syncFailure,
     this.syncFailureCount = 0,
+    this.waitingCount = 0,
   });
 
   final FavoritesStatus status;
@@ -27,20 +27,26 @@ class FavoritesState extends Equatable {
   final Failure? syncFailure;
   final int syncFailureCount;
 
+  /// Favorites from before signing in that could not be added yet.
+  final int waitingCount;
+
   bool contains(String productId) =>
       favorites.any((product) => product.id == productId);
 
+  /// [failure] belongs to [status]: it stays until there is a new status.
   FavoritesState copyWith({
     FavoritesStatus? status,
     List<Product>? favorites,
     Failure? failure,
+    int? waitingCount,
   }) {
     return FavoritesState(
       status: status ?? this.status,
       favorites: favorites ?? this.favorites,
-      failure: failure,
+      failure: status == null ? this.failure : failure,
       syncFailure: syncFailure,
       syncFailureCount: syncFailureCount,
+      waitingCount: waitingCount ?? this.waitingCount,
     );
   }
 
@@ -50,6 +56,7 @@ class FavoritesState extends Equatable {
     failure: this.failure,
     syncFailure: failure,
     syncFailureCount: syncFailureCount + 1,
+    waitingCount: waitingCount,
   );
 
   @override
@@ -59,6 +66,7 @@ class FavoritesState extends Equatable {
     failure,
     syncFailure,
     syncFailureCount,
+    waitingCount,
   ];
 }
 
@@ -91,7 +99,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   /// Null for a guest.
   String? _uid;
   bool _sessionKnown = false;
-  bool _isMoving = false;
+
+  /// Accounts with a move under way, see `CartCubit`.
+  final _moving = <String>{};
 
   void _onSession(SessionState session) {
     if (session.status == SessionStatus.unknown) return;
@@ -117,6 +127,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       FavoritesState(
         status: FavoritesStatus.loading,
         syncFailureCount: state.syncFailureCount,
+        waitingCount: state.waitingCount,
       ),
     );
     _subscription = _repository
@@ -134,21 +145,38 @@ class FavoritesCubit extends Cubit<FavoritesState> {
         );
   }
 
-  /// See `CartCubit`: the copy on the phone goes only once the server has it.
+  /// Like `CartCubit.moveGuestCart`: from here on for this account only, and
+  /// on the phone until the server has it.
   Future<void> moveGuestFavorites() async {
     final uid = _uid;
+    if (uid == null || !_moving.add(uid)) return;
     final guest = _phone.read();
-    if (uid == null || guest.isEmpty || _isMoving) return;
-    _isMoving = true;
-    final result = await _repository.addAll(uid, guest);
-    _isMoving = false;
-    if (result.isSuccess && listEquals(_phone.read(), guest)) {
-      await _phone.write(const []);
+    if (guest.isNotEmpty) {
+      final ids = {for (final product in guest) product.id};
+      unawaited(
+        _phone.writeWaiting(uid, [
+          ...guest,
+          for (final product in _phone.readWaiting(uid))
+            if (!ids.contains(product.id)) product,
+        ]),
+      );
+      unawaited(_phone.write(const []));
     }
-    if (result case Err(
-      :final failure,
-    ) when failure is! NetworkFailure && !isClosed && _uid == uid) {
-      emit(state.withSyncFailure(failure));
+    final waiting = _phone.readWaiting(uid);
+    if (waiting.isEmpty) {
+      _moving.remove(uid);
+      return;
+    }
+    final result = await _repository.addAll(uid, waiting);
+    if (result.isSuccess) unawaited(_phone.writeWaiting(uid, const []));
+    _moving.remove(uid);
+    if (isClosed || _uid != uid) return;
+    switch (result) {
+      case Success():
+        emit(state.copyWith(waitingCount: 0));
+      case Err(:final failure):
+        emit(state.copyWith(waitingCount: waiting.length));
+        if (failure is! NetworkFailure) emit(state.withSyncFailure(failure));
     }
   }
 

@@ -88,6 +88,13 @@ class _AppShellState extends State<AppShell> {
     if (!mounted) return;
     unawaited(context.read<CatalogCubit>().revalidate());
     unawaited(context.read<HomeCubit>().revalidate());
+    _moveGuestLists();
+  }
+
+  /// What was collected before signing in and could not be added yet.
+  void _moveGuestLists() {
+    unawaited(context.read<CartCubit>().moveGuestCart());
+    unawaited(context.read<FavoritesCubit>().moveGuestFavorites());
   }
 
   /// Catches up on everything that failed while offline.
@@ -97,8 +104,7 @@ class _AppShellState extends State<AppShell> {
     final home = context.read<HomeCubit>();
     if (catalog.state.failure != null) unawaited(catalog.retry());
     if (home.state.failure != null) unawaited(home.retry());
-    unawaited(context.read<CartCubit>().moveGuestCart());
-    unawaited(context.read<FavoritesCubit>().moveGuestFavorites());
+    _moveGuestLists();
   }
 
   /// The older products stay on screen, so without a word they would pass

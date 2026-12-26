@@ -71,4 +71,26 @@ void main() {
     await phone.write(const []);
     expect(phone.read(), isEmpty);
   });
+
+  test('what waits for an account is kept apart from the others', () async {
+    final carts = PreferencesCartStore(store);
+    final favorites = PreferencesFavoritesStore(store);
+    final cart = Cart([cartItem('a', quantity: 3)]);
+    await carts.writeWaiting('alice', cart);
+    await favorites.writeWaiting('alice', [product('a')]);
+    await carts.writeWaiting('bob', Cart([cartItem('b')]));
+
+    final next = PreferencesCartStore(await JsonStore.create());
+    expect(next.readWaiting('alice'), cart);
+    expect(next.readWaiting('carol').isEmpty, isTrue);
+    expect(next.readGuestCart().isEmpty, isTrue);
+    expect(favorites.readWaiting('alice').single.id, 'a');
+    expect(favorites.readWaiting('bob'), isEmpty);
+
+    await next.writeWaiting('alice', const Cart.empty());
+    expect(next.readWaiting('alice').isEmpty, isTrue);
+    expect(next.readWaiting('bob').quantityOf('b'), 1);
+    await next.writeWaiting('bob', const Cart.empty());
+    expect(store.read(PreferencesCartStore.waitingKey), isNull);
+  });
 }

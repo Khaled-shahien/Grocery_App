@@ -223,3 +223,39 @@ class _ProductGridDelegate extends SliverGridDelegate {
   bool shouldRelayout(_ProductGridDelegate oldDelegate) =>
       spacing != oldDelegate.spacing || textScale != oldDelegate.textScale;
 }
+
+/// A message in the flow of a page, for a part that did not work while the
+/// rest did.
+class RetryCard extends StatelessWidget {
+  const RetryCard({required this.message, required this.onRetry, super.key});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.lg,
+        vertical: spacing.sm,
+      ),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            spacing.lg,
+            spacing.sm,
+            spacing.sm,
+            spacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: Text(message)),
+              TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

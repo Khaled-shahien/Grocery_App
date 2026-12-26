@@ -93,10 +93,11 @@ See [DECISIONS.md](DECISIONS.md) for the full reasoning. In short:
 - **D-03** Layered features without use-case classes. **D-04** Sealed Result/Failure, `dartz` removed. **D-05** get_it composition root.
 - **D-06** Strict lints (and `avoid_redundant_argument_values` off: its auto-fix broke config).
 - **D-07** Desktop/web platforms removed (Android + iOS only).
+- **D-28 to D-32** (later) The app works without an account, the cart is a shopping list, the last catalog is kept on the phone.
 - **D-08** No PII on device; no secure-storage dependency.
 - **D-09** Existing Firestore paths kept (no data migration); new `carts/{uid}/items`.
 - **D-10** Money as integer piasters in EGP. **D-11** Quantity 1–99.
-- **D-12/D-13** Fake "free delivery" banner and fake "Verified" badge removed; "checkout coming soon" sheet.
+- **D-12/D-13** Fake "free delivery" banner and fake "Verified" badge removed. The "checkout coming soon" sheet of D-13 was later replaced by the shopping list (D-29).
 - **D-14/D-15** Session-driven go_router; Material 3 navigation bar instead of the curved bar.
 - **D-16** Flavors via `--dart-define-from-file`; google-services plugin removed (Dart options).
 - **D-17** App ID unchanged pending your decision.

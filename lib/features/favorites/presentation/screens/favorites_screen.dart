@@ -21,7 +21,7 @@ class FavoritesScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.favoritesTitle)),
       body: BlocBuilder<FavoritesCubit, FavoritesState>(
         builder: (context, state) {
-          return switch (state.status) {
+          final page = switch (state.status) {
             FavoritesStatus.loading => const ProductGridSkeleton(),
             FavoritesStatus.failure => ErrorView(
               failure: state.failure!,
@@ -47,6 +47,16 @@ class FavoritesScreen extends StatelessWidget {
               ],
             ),
           };
+          if (state.waitingCount == 0) return page;
+          return Column(
+            children: [
+              RetryCard(
+                message: l10n.cartWaiting(state.waitingCount),
+                onRetry: context.read<FavoritesCubit>().moveGuestFavorites,
+              ),
+              Expanded(child: page),
+            ],
+          );
         },
       ),
     );

@@ -38,6 +38,7 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 - **Why:** the target is Android and iOS for Egypt. Desktop/web carry plugin registration churn (they were the only files modified in the working tree), stale Firebase registrations, and test burden. They can be restored with `flutter create --platforms=web,macos .` plus `flutterfire configure`.
 
 ## D-08: No PII cache in SharedPreferences, and `flutter_secure_storage` is not added
+- **Amended by D-28 and D-30:** SharedPreferences also keeps the last catalog, the ticks, and the cart and favorites of someone without an account.
 - **Decision:** remove the `User Data` JSON cache. The profile comes from a Firestore snapshot stream; Firestore's on-device cache gives offline reads. SharedPreferences keeps only non-sensitive flags (onboarding seen, locale, theme mode, analytics consent). `android:allowBackup="false"`.
 - **Alternatives:** move the cache to `flutter_secure_storage`.
 - **Why:** the cache was the cause of crash C-02 and it duplicated data Firestore already caches. Keeping no secret is safer than keeping it encrypted, and it avoids a dependency with Keychain/Keystore edge cases. If tokens are ever stored for a first-party backend, add `flutter_secure_storage` then.
@@ -146,10 +147,10 @@ Each entry gives the decision, the alternatives considered, and the reason. All 
 - **Why:** two workflows running the same checks would double CI minutes and give conflicting signals.
 
 ## D-28: The app works without an account
-- **Decision:** nothing asks for an account. Without one, the cart and the favorites are kept on the phone (`CartPhoneStore`, `GuestFavoritesStore`). Signing in adds them to the account: a product that is in both carts keeps the larger quantity, and a favorite that is there already is left alone. The copy on the phone is removed only after the server has confirmed everything, and the merge reads the server, never the local cache.
+- **Decision:** nothing asks for an account. Without one, the cart and the favorites are kept on the phone (`CartPhoneStore`, `GuestFavoritesStore`). Signing in adds them to the account: a product that is in both carts keeps the larger quantity, and a favorite that is there already is left alone. The merge reads the server, never the local cache. From the moment somebody signs in, the products wait for that account only (stored under its opaque id), so they cannot end up in the account that signs in next. They leave the phone once the server has confirmed everything. While they wait, the cart and the favorites say so and offer to try again.
 - **Alternatives:** Firebase anonymous accounts. They need the network at the first start, leave accounts behind that nobody cleans up, and linking fails when the email exists already, which is the common case.
-- **Why:** somebody who installs a grocery app wants to see products and prices first. Merging twice gives the same result, so an interrupted merge can simply run again.
-- **Privacy:** the lists on the phone hold products only, so D-08 (nothing personal in SharedPreferences) still holds. Signing out empties the lists on screen, and Android backups are off.
+- **Why:** somebody who installs a grocery app wants to see products and prices first. Running an interrupted merge again gives the same result, unless the cart was changed in between: a line that was removed in those seconds comes back. That was preferred to losing products when the server refuses the merge.
+- **Privacy:** the lists on the phone hold products and at most the opaque id of the account they wait for, no name or email. Signing out empties the lists on screen, and Android backups are off.
 
 ## D-29: The cart is a shopping list
 - **Decision:** the cart is grouped by the parts of a shop, every line can be ticked off, and the list can be shared as text. The checkout button and its "coming soon" sheet are removed; one line under the total says that ordering online is not available yet.

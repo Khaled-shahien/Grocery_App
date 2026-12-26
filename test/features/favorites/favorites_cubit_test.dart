@@ -126,13 +126,49 @@ void main() {
     cubit.add(product('a'));
     repo.failWrites = const NetworkFailure();
     await signIn();
-    expect(phone.favorites, hasLength(1)); // not lost while offline
+    expect(phone.waiting['alice'], hasLength(1)); // not lost while offline
+    expect(cubit.state.waitingCount, 1);
     expect(cubit.state.syncFailureCount, 0);
 
     repo.failWrites = null;
     await cubit.moveGuestFavorites();
     await settle();
-    expect(phone.favorites, isEmpty);
+    expect(phone.waiting['alice'], isEmpty);
+    expect(cubit.state.waitingCount, 0);
     expect(cubit.state.favorites.map((p) => p.id), ['a']);
+  });
+
+  test('a move that waits is for the account it was started for', () async {
+    auth.emitUser(null);
+    await settle();
+    cubit.add(product('milk'));
+    repo.failWrites = const NetworkFailure();
+    await signIn();
+    repo.failWrites = null;
+
+    auth.emitUser(null);
+    await settle();
+    expect(cubit.state.favorites, isEmpty);
+    auth.emitUser(bob);
+    await settle();
+    await settle();
+    expect(repo.of('bob'), isEmpty);
+
+    auth.emitUser(null);
+    await settle();
+    await signIn();
+    await settle();
+    expect(repo.of('alice').single.id, 'milk');
+  });
+
+  test('a broken stream stays a failure when a heart is tapped', () async {
+    await signIn();
+    cubit.add(product('a'));
+    await settle();
+    repo.failStream('alice', const PermissionFailure());
+    await settle();
+    cubit.remove('a')!();
+    expect(cubit.state.status, FavoritesStatus.failure);
+    expect(cubit.state.failure, const PermissionFailure());
   });
 }

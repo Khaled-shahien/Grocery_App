@@ -60,7 +60,8 @@ void main() {
       await firestore.cartItemsOf('alice').doc('bad').set({'name': 'x'});
       final cart = await repo.watchCart('alice').first;
       expect(cart.items.map((i) => i.productId), ['a']);
-      expect(cart.subtotal, const Money(1000));
+      expect(cart.items.single.unitPrice, const Money(500));
+      expect(cart.quantityOf('a'), 2);
     });
 
     test('users are isolated and removal works', () async {

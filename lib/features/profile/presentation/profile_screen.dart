@@ -79,6 +79,8 @@ class _ProfileView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: spacing.maxContentWidth),
             child: ListView(
+              // Back at the top when the account changes: that is the news.
+              key: ValueKey(signedIn),
               padding: EdgeInsets.only(bottom: spacing.xxl),
               children: [
                 if (signedIn) const _ProfileHeader() else const _GuestHeader(),

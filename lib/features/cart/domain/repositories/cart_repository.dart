@@ -13,7 +13,7 @@ abstract interface class CartRepository {
   Future<Result<void>> removeItem(String uid, String productId);
 
   /// Adds [items] to the cart of [uid]. A product that is there already keeps
-  /// the larger quantity, so doing it twice changes nothing.
+  /// the larger quantity, so doing it again right away changes nothing.
   Future<Result<void>> mergeItems(String uid, List<CartItem> items);
 }
 
@@ -23,6 +23,13 @@ abstract interface class CartPhoneStore {
   Cart readGuestCart();
 
   Future<void> writeGuestCart(Cart cart);
+
+  /// What was collected without an account and is on its way into the account
+  /// [uid]. It is nobody else's: not the next guest's, and not that of
+  /// another account.
+  Cart readWaiting(String uid);
+
+  Future<void> writeWaiting(String uid, Cart cart);
 
   /// Products ticked off while shopping, for guests and accounts alike.
   Set<String> readTicked();

@@ -25,9 +25,11 @@ import 'builders.dart';
 import 'fake_repositories.dart';
 import 'fakes.dart';
 
-class _AppRuns implements AppStatusRepository {
+class _FixedAppStatus implements AppStatusRepository {
+  const _FixedAppStatus(this.current);
+
   @override
-  AppStatusConfig get current => const AppStatusConfig();
+  final AppStatusConfig current;
 
   @override
   Future<void> initialize() async {}
@@ -80,6 +82,10 @@ class LaunchedApp {
     );
   final sharer = RecordingTextSharer();
   final analytics = RecordingAnalytics();
+
+  /// The remote switches for maintenance and forced updates.
+  AppStatusConfig appStatus = const AppStatusConfig();
+  bool introductionSeen = true;
   late MockStreamHandlerEventSink _connectivity;
 
   /// Starts at the first page a person would see. [settings] are the stored
@@ -111,7 +117,7 @@ class LaunchedApp {
       ..registerSingleton<AnalyticsService>(analytics)
       ..registerSingleton<CrashReporter>(RecordingCrashReporter())
       ..registerSingleton<TextSharer>(sharer)
-      ..registerSingleton<AppStatusRepository>(_AppRuns())
+      ..registerSingleton<AppStatusRepository>(_FixedAppStatus(appStatus))
       ..registerSingleton<AuthRepository>(auth)
       ..registerSingleton<ProfileRepository>(profiles)
       ..registerSingleton<CartRepository>(carts)
@@ -126,7 +132,8 @@ class LaunchedApp {
     await tester.pump();
   }
 
-  /// Past the introduction and the question about statistics.
+  /// Past the introduction (unless [introductionSeen] is off) and the
+  /// question about statistics.
   Future<void> startAsGuest(
     WidgetTester tester, {
     String language = 'en',
@@ -135,7 +142,7 @@ class LaunchedApp {
     await start(
       tester,
       settings: {
-        'onBoardingViewSeen': true,
+        'onBoardingViewSeen': introductionSeen,
         'analyticsConsent': false,
         'locale': language,
         'themeMode': theme.name,

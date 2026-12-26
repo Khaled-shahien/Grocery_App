@@ -1279,6 +1279,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app is under maintenance. Please try again soon.'**
   String get maintenanceBody;
+
+  /// No description provided for @cartWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product you picked before signing in isn\'t in your account yet. It\'s safe on this phone.} other{{count} products you picked before signing in aren\'t in your account yet. They\'re safe on this phone.}}'**
+  String cartWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -21,6 +21,7 @@ class CartState extends Equatable {
     this.syncFailure,
     this.syncFailureCount = 0,
     this.movedToAccountCount = 0,
+    this.waitingCount = 0,
   });
 
   final CartStatus status;
@@ -41,21 +42,27 @@ class CartState extends Equatable {
   /// account.
   final int movedToAccountCount;
 
+  /// Products collected without an account that could not be added to it yet.
+  final int waitingCount;
+
+  /// [failure] belongs to [status]: it stays until there is a new status.
   CartState copyWith({
     CartStatus? status,
     Cart? cart,
     Set<String>? ticked,
     Failure? failure,
     int? movedToAccountCount,
+    int? waitingCount,
   }) {
     return CartState(
       status: status ?? this.status,
       cart: cart ?? this.cart,
       ticked: ticked ?? this.ticked,
-      failure: failure,
+      failure: status == null ? this.failure : failure,
       syncFailure: syncFailure,
       syncFailureCount: syncFailureCount,
       movedToAccountCount: movedToAccountCount ?? this.movedToAccountCount,
+      waitingCount: waitingCount ?? this.waitingCount,
     );
   }
 
@@ -67,6 +74,7 @@ class CartState extends Equatable {
     syncFailure: failure,
     syncFailureCount: syncFailureCount + 1,
     movedToAccountCount: movedToAccountCount,
+    waitingCount: waitingCount,
   );
 
   @override
@@ -78,6 +86,7 @@ class CartState extends Equatable {
     syncFailure,
     syncFailureCount,
     movedToAccountCount,
+    waitingCount,
   ];
 }
 
@@ -114,7 +123,13 @@ class CartCubit extends Cubit<CartState> {
   /// Null for a guest.
   String? _uid;
   bool _sessionKnown = false;
-  bool _isMoving = false;
+
+  /// The products in the last cart that came from the account.
+  Set<String> _storedIds = const {};
+
+  /// Accounts with a move under way. One of them can hang for as long as its
+  /// owner is signed out, and must not hold up the others.
+  final _moving = <String>{};
 
   void _onSession(SessionState session) {
     if (session.status == SessionStatus.unknown) return;
@@ -143,18 +158,20 @@ class CartCubit extends Cubit<CartState> {
 
   void _subscribe(String uid) {
     unawaited(_cartSubscription?.cancel());
+    _storedIds = const {};
     emit(
       CartState(
         status: CartStatus.loading,
         ticked: _phone.readTicked(),
         syncFailureCount: state.syncFailureCount,
         movedToAccountCount: state.movedToAccountCount,
+        waitingCount: state.waitingCount,
       ),
     );
     _cartSubscription = _repository
         .watchCart(uid)
         .listen(
-          (cart) => emit(state.copyWith(status: CartStatus.ready, cart: cart)),
+          _onCart,
           onError: (Object error) => emit(
             state.copyWith(
               status: CartStatus.failure,
@@ -164,34 +181,58 @@ class CartCubit extends Cubit<CartState> {
         );
   }
 
-  /// Puts what was collected without an account into the account. The copy on
-  /// the phone goes only once the server has everything; until then the next
-  /// connection tries again, which is safe because merging twice changes
-  /// nothing.
+  void _onCart(Cart cart) {
+    final productIds = {for (final item in cart.items) item.productId};
+    // Compared with what came before, not with the state: that can be ahead,
+    // with a product that was added a moment ago.
+    final gone = _storedIds.difference(productIds);
+    _storedIds = productIds;
+    emit(state.copyWith(status: CartStatus.ready, cart: cart));
+    // Taken away on another phone. Added again some day, it is not in the
+    // basket yet.
+    if (gone.isNotEmpty) _setTicked(state.ticked.difference(gone));
+  }
+
+  /// Puts what was collected without an account into the account.
+  ///
+  /// From here on it waits for this account only, so that it cannot end up in
+  /// the one that signs in next. It leaves the phone once the server has
+  /// everything; until then, the next connection or start tries again.
   Future<void> moveGuestCart() async {
     final uid = _uid;
+    if (uid == null || !_moving.add(uid)) return;
     final guest = _phone.readGuestCart();
-    if (uid == null || guest.isEmpty || _isMoving) return;
-    _isMoving = true;
-    final result = await _repository.mergeItems(uid, guest.items);
-    _isMoving = false;
-    if (result.isSuccess && _phone.readGuestCart() == guest) {
-      await _phone.writeGuestCart(const Cart.empty());
+    if (!guest.isEmpty) {
+      // In this order: stopped in between, the products are there twice and
+      // merge into one, instead of nowhere.
+      unawaited(
+        _phone.writeWaiting(uid, _phone.readWaiting(uid).mergedWith(guest)),
+      );
+      unawaited(_phone.writeGuestCart(const Cart.empty()));
     }
+    final waiting = _phone.readWaiting(uid);
+    if (waiting.isEmpty) {
+      _moving.remove(uid);
+      return;
+    }
+    final result = await _repository.mergeItems(uid, waiting.items);
+    if (result.isSuccess) {
+      unawaited(_phone.writeWaiting(uid, const Cart.empty()));
+    }
+    _moving.remove(uid);
     if (isClosed || _uid != uid) return;
     switch (result) {
       case Success():
         emit(
           state.copyWith(
-            failure: state.failure,
             movedToAccountCount: state.movedToAccountCount + 1,
+            waitingCount: 0,
           ),
         );
-      // Nothing is lost, and the offline banner says why it has to wait.
-      case Err(failure: NetworkFailure()):
-        break;
       case Err(:final failure):
-        emit(state.withSyncFailure(failure));
+        emit(state.copyWith(waitingCount: waiting.items.length));
+        // Without a connection it simply waits, and the cart says so.
+        if (failure is! NetworkFailure) emit(state.withSyncFailure(failure));
     }
   }
 
@@ -274,17 +315,12 @@ class CartCubit extends Cubit<CartState> {
     _setTicked(ticked);
   }
 
-  void _setTicked(Set<String> productIds) {
-    // Ids of products that left the cart on another phone go along.
-    final ticked = {
-      for (final item in state.cart.items)
-        if (productIds.contains(item.productId)) item.productId,
-    };
+  void _setTicked(Set<String> ticked) {
     if (ticked.length == state.ticked.length &&
         ticked.containsAll(state.ticked)) {
       return;
     }
-    emit(state.copyWith(failure: state.failure, ticked: ticked));
+    emit(state.copyWith(ticked: ticked));
     unawaited(_phone.writeTicked(ticked));
   }
 

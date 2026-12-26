@@ -25,7 +25,7 @@ Before-and-after captures of the redesign are in [`docs/screenshots/`](docs/scre
 - **A shopping list, not a dead checkout:** grouped by the parts of the shop, tick products off, see what is left, share the list as text, finish and undo
 - **Works without internet:** the last catalog opens at once, and an offline banner says so
 - Deals, top rated products, categories, **search in Arabic and English**, sorting and filters
-- Prices in **EGP**, computed in integer piasters, always the ones of today
+- Prices in **EGP**, computed in integer piasters. The list and the favorites follow the catalog, and the list says when a price went up
 - Cart and favorites **synced to the account** (Firestore), optimistic updates with rollback, undo on removal
 - Email sign-up / sign-in, password reset, email verification, **in-app account deletion**
 - Light/dark theme, 200% text, screen-reader labels, 48dp targets, tablet layout with a navigation rail

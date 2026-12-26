@@ -103,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (categories == null && catalog.status == LoadStatus.failure) {
       return [
         SliverToBoxAdapter(
-          child: _PartFailed(
+          child: RetryCard(
             message: catalog.failure!.message(l10n),
             onRetry: context.read<CatalogCubit>().retry,
           ),
@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverProductGrid(products: deals.take(_previewCount).toList())
       else if (home.status == LoadStatus.failure)
         SliverToBoxAdapter(
-          child: _PartFailed(
+          child: RetryCard(
             message: l10n.dealsLoadError,
             onRetry: context.read<HomeCubit>().retry,
           ),
@@ -344,41 +344,6 @@ class _ListCard extends StatelessWidget {
           ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.go(AppRoutes.cart),
-        ),
-      ),
-    );
-  }
-}
-
-/// One part of the page could not be loaded; the rest works.
-class _PartFailed extends StatelessWidget {
-  const _PartFailed({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.spacing;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: spacing.lg,
-        vertical: spacing.sm,
-      ),
-      child: Card(
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            spacing.lg,
-            spacing.sm,
-            spacing.sm,
-            spacing.sm,
-          ),
-          child: Row(
-            children: [
-              Expanded(child: Text(message)),
-              TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
-            ],
-          ),
         ),
       ),
     );

@@ -47,6 +47,14 @@ void main() {
     expect(list(const []).isComplete, isFalse);
   });
 
+  test('the total is an exact sum of piasters', () {
+    final result = list([
+      cartItem('a', quantity: 3, priceMinor: 1999),
+      cartItem('b', quantity: 2, priceMinor: 1),
+    ]);
+    expect(result.total, const Money(5999));
+  });
+
   test("counts with today's price and says how it moved", () {
     ShoppingLine line(int nowMinor) => list(
       [cartItem('a', quantity: 3, priceMinor: 1000)],
