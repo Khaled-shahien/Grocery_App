@@ -166,7 +166,41 @@ class FakeCartRepository implements CartRepository {
     return const Success(null);
   }
 
+  @override
+  Future<Result<void>> mergeItems(String uid, List<CartItem> items) async {
+    if (failWrites case final failure?) return Err(failure);
+    final present = _carts.putIfAbsent(uid, () => []);
+    for (final item in items) {
+      final index = present.indexWhere((i) => i.productId == item.productId);
+      if (index == -1) {
+        present.add(item);
+      } else if (item.quantity > present[index].quantity) {
+        present[index] = item;
+      }
+    }
+    _push(uid);
+    return const Success(null);
+  }
+
   List<CartItem> itemsOf(String uid) => _carts[uid] ?? const [];
+}
+
+/// What the cart keeps on the phone, in memory.
+class FakeCartPhoneStore implements CartPhoneStore {
+  Cart guestCart = const Cart.empty();
+  Set<String> ticked = {};
+
+  @override
+  Cart readGuestCart() => guestCart;
+
+  @override
+  Future<void> writeGuestCart(Cart cart) async => guestCart = cart;
+
+  @override
+  Set<String> readTicked() => ticked;
+
+  @override
+  Future<void> writeTicked(Set<String> productIds) async => ticked = productIds;
 }
 
 class FakeFavoritesRepository implements FavoritesRepository {
@@ -211,5 +245,27 @@ class FakeFavoritesRepository implements FavoritesRepository {
     return const Success(null);
   }
 
+  @override
+  Future<Result<void>> addAll(String uid, List<Product> products) async {
+    if (failWrites case final failure?) return Err(failure);
+    final present = _favorites.putIfAbsent(uid, () => []);
+    for (final product in products) {
+      if (!present.any((p) => p.id == product.id)) present.insert(0, product);
+    }
+    _push(uid);
+    return const Success(null);
+  }
+
   List<Product> of(String uid) => _favorites[uid] ?? const [];
+}
+
+class FakeGuestFavoritesStore implements GuestFavoritesStore {
+  List<Product> favorites = const [];
+
+  @override
+  List<Product> read() => favorites;
+
+  @override
+  Future<void> write(List<Product> favorites) async =>
+      this.favorites = favorites;
 }

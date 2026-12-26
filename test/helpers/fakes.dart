@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:grocery_app/core/observability/analytics.dart';
 import 'package:grocery_app/core/observability/crash_reporter.dart';
+import 'package:grocery_app/core/sharing/text_sharer.dart';
 
 /// Records everything reported, for assertions.
 class RecordingCrashReporter implements CrashReporter {
@@ -17,6 +20,14 @@ class RecordingCrashReporter implements CrashReporter {
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async =>
       collectionEnabled = enabled;
+}
+
+/// Remembers what would have been shared.
+class RecordingTextSharer implements TextSharer {
+  final texts = <String>[];
+
+  @override
+  Future<void> share(String text, {Rect? origin}) async => texts.add(text);
 }
 
 /// Records analytics events by name.

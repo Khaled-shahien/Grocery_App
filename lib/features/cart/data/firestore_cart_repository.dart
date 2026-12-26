@@ -2,10 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:grocery_app/core/error/failure_mapper.dart';
 import 'package:grocery_app/core/error/result.dart';
 import 'package:grocery_app/core/firebase/firestore_paths.dart';
-import 'package:grocery_app/core/money/money.dart';
+import 'package:grocery_app/features/cart/data/cart_item_dto.dart';
 import 'package:grocery_app/features/cart/domain/entities/cart.dart';
 import 'package:grocery_app/features/cart/domain/repositories/cart_repository.dart';
-import 'package:grocery_app/features/catalog/data/dtos/json_readers.dart';
 
 /// `carts/{uid}/items/{productId}`. Schema mirrored in firestore.rules.
 class FirestoreCartRepository implements CartRepository {
@@ -39,10 +38,8 @@ class FirestoreCartRepository implements CartRepository {
   @override
   Future<Result<void>> putItem(String uid, CartItem item) {
     return _failureMapper.guard(
-      () => _firestore
-          .cartItemsOf(uid)
-          .doc(item.productId)
-          .set(CartItemDto.toJson(item)),
+      () =>
+          _firestore.cartItemsOf(uid).doc(item.productId).set(_document(item)),
       reason: 'cart put',
     );
   }
@@ -54,37 +51,40 @@ class FirestoreCartRepository implements CartRepository {
       reason: 'cart remove',
     );
   }
-}
 
-abstract final class CartItemDto {
-  static CartItem? fromJson(Map<String, Object?> json) {
-    final productId = JsonReaders.string(json['productId']);
-    final name = JsonReaders.string(json['name']);
-    final imageUrl = JsonReaders.httpsUrl(json['imageUrl']);
-    final unitPriceMinor = json['unitPriceMinor'];
-    final quantity = json['quantity'];
-    if (productId == null || name == null || imageUrl == null) return null;
-    if (unitPriceMinor is! int || unitPriceMinor < 0) return null;
-    if (quantity is! int || quantity < CartItem.minQuantity) return null;
-    return CartItem(
-      productId: productId,
-      name: name,
-      nameEn: JsonReaders.string(json['nameEn']),
-      imageUrl: imageUrl,
-      unitPrice: Money(unitPriceMinor),
-      quantity: quantity.clamp(CartItem.minQuantity, CartItem.maxQuantity),
-      unit: JsonReaders.string(json['unit']),
-    );
+  @override
+  Future<Result<void>> mergeItems(String uid, List<CartItem> items) {
+    return _failureMapper.guard(() async {
+      final ref = _firestore.cartItemsOf(uid);
+      final present = {
+        for (final doc in await _onServer(ref, _maxLines))
+          if (CartItemDto.fromJson(doc.data()) case final item?)
+            item.productId: item.quantity,
+      };
+      final batch = _firestore.batch();
+      for (final item in items) {
+        if (item.quantity > (present[item.productId] ?? 0)) {
+          batch.set(ref.doc(item.productId), _document(item));
+        }
+      }
+      await batch.commit();
+    }, reason: 'cart merge');
   }
 
-  static Map<String, Object?> toJson(CartItem item) => {
-    'productId': item.productId,
-    'name': item.name,
-    if (item.nameEn != null) 'nameEn': item.nameEn,
-    'imageUrl': item.imageUrl,
-    'unitPriceMinor': item.unitPrice.minor,
-    'quantity': item.quantity.clamp(CartItem.minQuantity, CartItem.maxQuantity),
-    if (item.unit != null) 'unit': item.unit,
+  /// What the server has. The copy on the phone may lack what another phone
+  /// has added, and merging into it could undo that.
+  static Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _onServer(
+    CollectionReference<Map<String, dynamic>> ref,
+    int limit,
+  ) async {
+    final snapshot = await ref
+        .limit(limit)
+        .get(const GetOptions(source: Source.server));
+    return snapshot.docs;
+  }
+
+  static Map<String, Object?> _document(CartItem item) => {
+    ...CartItemDto.toJson(item),
     'updatedAt': FieldValue.serverTimestamp(),
   };
 }

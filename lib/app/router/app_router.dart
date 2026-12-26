@@ -103,8 +103,9 @@ GoRouter createAppRouter({
           },
         ),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (_, _, shell) => AppShell(navigationShell: shell),
+        navigatorContainerBuilder: _tabContainer,
         branches: [
           StatefulShellBranch(
             routes: [
@@ -162,6 +163,28 @@ GoRouter createAppRouter({
           ),
         ],
       ),
+    ],
+  );
+}
+
+/// Keeps every visited tab alive and shows the current one.
+///
+/// Unlike `StatefulShellRoute.indexedStack` it takes the pictures of hidden
+/// tabs out of the transition to the product page: the same product can be
+/// in the favorites and on the home page, and only one of them may fly.
+Widget _tabContainer(
+  BuildContext context,
+  StatefulNavigationShell shell,
+  List<Widget> tabs,
+) {
+  return IndexedStack(
+    index: shell.currentIndex,
+    children: [
+      for (final (index, tab) in tabs.indexed)
+        HeroMode(
+          enabled: index == shell.currentIndex,
+          child: TickerMode(enabled: index == shell.currentIndex, child: tab),
+        ),
     ],
   );
 }

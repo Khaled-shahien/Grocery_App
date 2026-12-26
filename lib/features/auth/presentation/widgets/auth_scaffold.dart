@@ -13,7 +13,7 @@ class AuthScaffold extends StatelessWidget {
     super.key,
   });
 
-  static const headerImage = 'assets/images/healthy_food_bowl_1.png';
+  static const headerImage = 'assets/images/healthy_food_bowl_1.webp';
 
   final String title;
   final String? subtitle;
@@ -123,10 +123,4 @@ class AuthSwitchPrompt extends StatelessWidget {
       ],
     );
   }
-}
-
-void showFailureSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
 }

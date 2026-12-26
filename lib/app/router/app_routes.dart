@@ -27,18 +27,6 @@ abstract final class AppRoutes {
   static String product(String productId) =>
       '/product/${Uri.encodeComponent(productId)}';
 
-  /// Reachable without an account.
-  static const publicRoutes = {
-    splash,
-    onboarding,
-    login,
-    signUp,
-    forgotPassword,
-    privacy,
-    updateRequired,
-    maintenance,
-  };
-
   /// Signed-in users are sent home from these.
   static const signedOutOnlyRoutes = {
     splash,

@@ -80,16 +80,6 @@ class FirebaseAnalyticsService implements AnalyticsService {
       .logAddToWishlist(items: [AnalyticsEventItem(itemId: productId)]);
 
   @override
-  Future<void> logBeginCheckout({
-    required int itemCount,
-    required int subtotalMinor,
-  }) => _analytics.logBeginCheckout(
-    currency: _currency,
-    value: subtotalMinor / 100,
-    parameters: {'item_count': itemCount},
-  );
-
-  @override
   Future<void> setCollectionEnabled({required bool enabled}) async {
     // Version 1.1.0 attached the account id, and Analytics keeps it on the
     // phone until it is cleared. The statistics are meant to be anonymous.

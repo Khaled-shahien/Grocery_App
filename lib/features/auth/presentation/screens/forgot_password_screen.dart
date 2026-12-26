@@ -9,6 +9,7 @@ import 'package:grocery_app/core/presentation/submission_state.dart';
 import 'package:grocery_app/core/theme/app_tokens.dart';
 import 'package:grocery_app/core/utils/validators.dart';
 import 'package:grocery_app/core/widgets/form_fields.dart';
+import 'package:grocery_app/core/widgets/snack_bars.dart';
 import 'package:grocery_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:grocery_app/features/auth/presentation/auth_cubits.dart';
 import 'package:grocery_app/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -44,7 +45,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
   }
 
   void _submit() {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     unawaited(context.read<ForgotPasswordCubit>().submit(_email.text));
   }
@@ -57,7 +58,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
       listenWhen: (previous, current) => current.failure != previous.failure,
       listener: (context, state) {
         if (state.failure case final failure?) {
-          showFailureSnackBar(context, failure.message(l10n));
+          showSnackBar(context, failure.message(l10n));
         }
       },
       builder: (context, state) {
@@ -79,7 +80,9 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                     ),
                     SizedBox(height: spacing.xl),
                     FilledButton(
-                      onPressed: () => context.go(AppRoutes.login),
+                      onPressed: () => Navigator.of(context).canPop()
+                          ? Navigator.of(context).pop()
+                          : context.go(AppRoutes.login),
                       child: Text(l10n.backToSignIn),
                     ),
                   ],

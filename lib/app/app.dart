@@ -11,6 +11,7 @@ import 'package:grocery_app/core/connectivity/connectivity_cubit.dart';
 import 'package:grocery_app/core/l10n/l10n.dart';
 import 'package:grocery_app/core/observability/analytics.dart';
 import 'package:grocery_app/core/observability/crash_reporter.dart';
+import 'package:grocery_app/core/sharing/text_sharer.dart';
 import 'package:grocery_app/core/storage/app_preferences.dart';
 import 'package:grocery_app/core/theme/app_theme.dart';
 import 'package:grocery_app/features/app_status/domain/app_status_config.dart';
@@ -67,11 +68,13 @@ class _GroceryAppState extends State<GroceryApp> {
     );
     _cart = CartCubit(
       repository: locator<CartRepository>(),
+      phoneStore: locator<CartPhoneStore>(),
       session: _session,
       analytics: analytics,
     );
     _favorites = FavoritesCubit(
       repository: locator<FavoritesRepository>(),
+      phoneStore: locator<GuestFavoritesStore>(),
       session: _session,
       analytics: analytics,
     );
@@ -112,6 +115,7 @@ class _GroceryAppState extends State<GroceryApp> {
         RepositoryProvider.value(value: locator<AnalyticsService>()),
         RepositoryProvider.value(value: locator<AuthRepository>()),
         RepositoryProvider.value(value: locator<ProfileRepository>()),
+        RepositoryProvider.value(value: locator<TextSharer>()),
       ],
       child: MultiBlocProvider(
         providers: [

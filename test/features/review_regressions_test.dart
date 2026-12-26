@@ -98,6 +98,7 @@ void main() {
       );
       cart = CartCubit(
         repository: carts,
+        phoneStore: FakeCartPhoneStore(),
         session: session,
         analytics: RecordingAnalytics(),
       );
@@ -115,6 +116,7 @@ void main() {
         final slow = _NeverLoadsCarts();
         final slowCart = CartCubit(
           repository: slow,
+          phoneStore: FakeCartPhoneStore(),
           session: session,
           analytics: RecordingAnalytics(),
         );

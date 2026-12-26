@@ -22,11 +22,6 @@ abstract interface class AnalyticsService {
 
   Future<void> logAddToWishlist({required String productId});
 
-  Future<void> logBeginCheckout({
-    required int itemCount,
-    required int subtotalMinor,
-  });
-
   Future<void> setCollectionEnabled({required bool enabled});
 }
 
@@ -58,12 +53,6 @@ class NoopAnalyticsService implements AnalyticsService {
 
   @override
   Future<void> logAddToWishlist({required String productId}) async {}
-
-  @override
-  Future<void> logBeginCheckout({
-    required int itemCount,
-    required int subtotalMinor,
-  }) async {}
 
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async {}

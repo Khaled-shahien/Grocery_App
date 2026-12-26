@@ -46,6 +46,7 @@ void main() {
     late FakeCartRepository repo;
     late SessionCubit session;
     late RecordingAnalytics analytics;
+    late FakeCartPhoneStore phone;
     late CartCubit cubit;
 
     setUp(() async {
@@ -57,8 +58,10 @@ void main() {
         profileRepository: FakeProfileRepository(),
         crashReporter: RecordingCrashReporter(),
       );
+      phone = FakeCartPhoneStore();
       cubit = CartCubit(
         repository: repo,
+        phoneStore: phone,
         session: session,
         analytics: analytics,
       );
@@ -76,16 +79,18 @@ void main() {
       await settle();
     }
 
-    test(
-      'is signed out until a user signs in, then loads their cart',
-      () async {
-        expect(cubit.state.status, CartStatus.signedOut);
-        repo.seed('alice', [cartItem('a', quantity: 2)]);
-        await signIn();
-        expect(cubit.state.status, CartStatus.ready);
-        expect(cubit.state.cart.quantityOf('a'), 2);
-      },
-    );
+    Future<void> asGuest() async {
+      auth.emitUser(null);
+      await settle();
+    }
+
+    test('loads the cart of the account that signs in', () async {
+      expect(cubit.state.status, CartStatus.loading);
+      repo.seed('alice', [cartItem('a', quantity: 2)]);
+      await signIn();
+      expect(cubit.state.status, CartStatus.ready);
+      expect(cubit.state.cart.quantityOf('a'), 2);
+    });
 
     test('adding increments existing lines and persists', () async {
       await signIn();
@@ -111,12 +116,12 @@ void main() {
       await settle();
       expect(repo.itemsOf('alice').first.quantity, 5);
 
-      final removed = cubit.remove('b');
+      final undo = cubit.remove('b');
       expect(cubit.state.cart.itemFor('b'), isNull);
       await settle();
       expect(repo.itemsOf('alice').map((i) => i.productId), ['a']);
 
-      cubit.restore(removed!);
+      undo!();
       await settle();
       expect(cubit.state.cart.quantityOf('b'), 1);
     });
@@ -133,24 +138,180 @@ void main() {
       expect(cubit.state.syncFailureCount, 1);
     });
 
-    test(
-      'signing out clears the cart; another user sees only theirs',
-      () async {
-        repo
-          ..seed('alice', [cartItem('a')])
-          ..seed('bob', [cartItem('b')]);
+    test('signing out empties the cart; another user sees theirs', () async {
+      repo
+        ..seed('alice', [cartItem('a')])
+        ..seed('bob', [cartItem('b')]);
+      await signIn();
+      expect(cubit.state.cart.quantityOf('a'), 1);
+
+      await asGuest();
+      expect(cubit.state.status, CartStatus.ready);
+      expect(cubit.state.cart.isEmpty, isTrue);
+
+      await signIn('bob');
+      expect(cubit.state.cart.items.map((i) => i.productId), ['b']);
+    });
+
+    test('an undo from before signing out touches nobody else', () async {
+      repo.seed('alice', [cartItem('a')]);
+      await signIn();
+      final undo = cubit.remove('a')!;
+      await settle();
+
+      await asGuest();
+      undo();
+      await settle();
+      expect(cubit.state.cart.isEmpty, isTrue);
+      expect(phone.guestCart.isEmpty, isTrue);
+
+      await signIn('bob');
+      undo();
+      await settle();
+      expect(repo.itemsOf('bob'), isEmpty);
+    });
+
+    group('without an account', () {
+      test('the cart is kept on the phone', () async {
+        await asGuest();
+        cubit
+          ..add(product('a'))
+          ..add(product('a'))
+          ..add(product('b'));
+        expect(phone.guestCart.quantityOf('a'), 2);
+        cubit.remove('b');
+        expect(phone.guestCart.items.map((i) => i.productId), ['a']);
+        expect(repo.writes, 0);
+
+        // The next start.
+        final next = CartCubit(
+          repository: repo,
+          phoneStore: phone,
+          session: session,
+          analytics: analytics,
+        );
+        addTearDown(next.close);
+        expect(next.state.status, CartStatus.ready);
+        expect(next.state.cart.quantityOf('a'), 2);
+      });
+
+      test('signing in moves it into the account, keeping both', () async {
+        repo.seed('alice', [cartItem('a', quantity: 5), cartItem('c')]);
+        await asGuest();
+        cubit
+          ..add(product('a'))
+          ..add(product('b'))
+          ..add(product('b'));
+
         await signIn();
-        expect(cubit.state.cart.quantityOf('a'), 1);
-
-        auth.emitUser(null);
         await settle();
-        expect(cubit.state.status, CartStatus.signedOut);
-        expect(cubit.state.cart.isEmpty, isTrue);
-        expect(cubit.add(product('x')), AddToCartOutcome.signedOut);
+        expect(cubit.state.cart.quantityOf('a'), 5); // the larger one
+        expect(cubit.state.cart.quantityOf('b'), 2);
+        expect(cubit.state.cart.quantityOf('c'), 1);
+        expect(cubit.state.movedToAccountCount, 1);
+        expect(phone.guestCart.isEmpty, isTrue);
+      });
 
-        await signIn('bob');
-        expect(cubit.state.cart.items.map((i) => i.productId), ['b']);
-      },
-    );
+      test('stays on the phone until the server has it', () async {
+        await asGuest();
+        cubit.add(product('a'));
+        repo.failWrites = const NetworkFailure();
+        await signIn();
+        await settle();
+        expect(phone.guestCart.quantityOf('a'), 1);
+        expect(cubit.state.movedToAccountCount, 0);
+        // Waiting for a connection is nothing to complain about.
+        expect(cubit.state.syncFailureCount, 0);
+
+        repo.failWrites = null;
+        await cubit.moveGuestCart();
+        await settle();
+        expect(cubit.state.cart.quantityOf('a'), 1);
+        expect(phone.guestCart.isEmpty, isTrue);
+      });
+
+      test('a refused move is reported and loses nothing', () async {
+        await asGuest();
+        cubit.add(product('a'));
+        repo.failWrites = const PermissionFailure();
+        await signIn();
+        await settle();
+        expect(cubit.state.syncFailureCount, 1);
+        expect(phone.guestCart.quantityOf('a'), 1);
+      });
+    });
+
+    group('ticking off', () {
+      test('is remembered on the phone and can be taken back', () async {
+        await asGuest();
+        cubit
+          ..add(product('a'))
+          ..add(product('b'))
+          ..toggleTicked('a');
+        expect(cubit.state.ticked, {'a'});
+        expect(phone.ticked, {'a'});
+        cubit.toggleTicked('a');
+        expect(phone.ticked, isEmpty);
+      });
+
+      test('adding more of a product puts it back on the list', () async {
+        await asGuest();
+        cubit
+          ..add(product('a'))
+          ..toggleTicked('a')
+          ..add(product('a'));
+        expect(cubit.state.ticked, isEmpty);
+      });
+
+      test('finishing clears what is ticked, and undo restores it', () async {
+        await signIn();
+        cubit
+          ..add(product('a'))
+          ..add(product('b'))
+          ..add(product('b'))
+          ..add(product('c'))
+          ..toggleTicked('a')
+          ..toggleTicked('b');
+        await settle();
+
+        final undo = cubit.removeTicked()!;
+        await settle();
+        expect(repo.itemsOf('alice').map((i) => i.productId), ['c']);
+        expect(cubit.state.ticked, isEmpty);
+
+        undo();
+        await settle();
+        expect(cubit.state.cart.quantityOf('b'), 2);
+        expect(cubit.state.ticked, {'a', 'b'});
+        expect(repo.itemsOf('alice'), hasLength(3));
+      });
+
+      test('nothing ticked: nothing to finish', () async {
+        await asGuest();
+        cubit.add(product('a'));
+        expect(cubit.removeTicked(), isNull);
+      });
+
+      test('a guest who signs in keeps the ticks', () async {
+        await asGuest();
+        cubit
+          ..add(product('a'))
+          ..toggleTicked('a');
+        await signIn();
+        await settle();
+        expect(cubit.state.ticked, {'a'});
+      });
+
+      test('ticks do not outlive the account they belong to', () async {
+        await signIn();
+        cubit
+          ..add(product('a'))
+          ..toggleTicked('a');
+        await settle();
+        await asGuest();
+        expect(cubit.state.ticked, isEmpty);
+        expect(phone.ticked, isEmpty);
+      });
+    });
   });
 }
