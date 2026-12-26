@@ -33,7 +33,7 @@ Future<void> pumpUntil(
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('sign up -> browse -> cart -> favorites -> sign out', (
+  testWidgets('guest -> cart -> sign up -> list -> favorites -> sign out', (
     tester,
   ) async {
     final email = 'e2e${Random().nextInt(1 << 31)}@example.com';
@@ -43,10 +43,25 @@ void main() {
     await bootstrap();
     FlutterError.onError = testErrorHandler;
 
-    // Onboarding (first launch) -> sign-up.
+    // Onboarding (first launch) -> straight into the app, without an account.
     await pumpUntil(tester, find.text(l10n.onboardingSkip));
     await tester.tap(find.text(l10n.onboardingSkip));
-    await pumpUntil(tester, find.text(l10n.signInTitle));
+    await pumpUntil(tester, find.text(l10n.consentDeny));
+    await tester.tap(find.text(l10n.consentDeny));
+
+    // Add the first deal to the cart and favorite it.
+    final addButton = find.text(l10n.add);
+    await pumpUntil(tester, addButton);
+    await tester.ensureVisible(addButton.first);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(addButton.first);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byIcon(Icons.favorite_border).first);
+    await tester.pump(const Duration(seconds: 1));
+
+    // Create an account from the profile.
+    await tester.tap(find.text(l10n.navProfile));
+    await pumpUntil(tester, find.text(l10n.guestTitle));
     await tester.tap(find.text(l10n.createAccountLink));
     await pumpUntil(tester, find.text(l10n.signUpTitle));
 
@@ -57,31 +72,23 @@ void main() {
     await tester.enterText(field(l10n.passwordLabel), 'abcd1234');
     await tester.tap(find.widgetWithText(FilledButton, l10n.signUpButton));
 
-    // Welcome -> home (consent prompt answered).
+    // Welcome -> home.
     await pumpUntil(tester, find.text(l10n.startShopping));
     expect(find.text(l10n.welcomeTitle('Test')), findsOneWidget);
     await tester.tap(find.text(l10n.startShopping));
-    await pumpUntil(tester, find.text(l10n.consentDeny));
-    await tester.tap(find.text(l10n.consentDeny));
 
-    // Add the first trending deal to the cart and favorite it.
-    final addButton = find.byIcon(Icons.add_shopping_cart_rounded);
-    await pumpUntil(tester, addButton);
-    await tester.tap(addButton.first);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byIcon(Icons.favorite_border).first);
-    await tester.pump(const Duration(seconds: 1));
-
-    // Cart tab shows the line and subtotal.
+    // The product that was added without an account is in the new one.
+    await pumpUntil(tester, find.text(l10n.navCart));
     await tester.tap(find.text(l10n.navCart));
-    await pumpUntil(tester, find.text(l10n.subtotal));
-    expect(find.textContaining(l10n.cartItemCount(1)), findsOneWidget);
+    await pumpUntil(tester, find.text(l10n.cartPicked(0, 1)));
+    await tester.tap(find.byType(Checkbox));
+    await pumpUntil(tester, find.text(l10n.cartAllPicked));
 
     // Favorites tab shows the product.
     await tester.tap(find.text(l10n.navFavorites));
     await pumpUntil(tester, find.byIcon(Icons.favorite_rounded));
 
-    // Sign out -> login screen.
+    // Sign out -> the same page, without the account.
     await tester.tap(find.text(l10n.navProfile));
     await pumpUntil(tester, find.text(l10n.settingsSection));
     // "Sign out" is below the fold of a lazily built list.
@@ -98,6 +105,8 @@ void main() {
     await tester.tap(find.text(l10n.signOut));
     await pumpUntil(tester, find.widgetWithText(FilledButton, l10n.signOut));
     await tester.tap(find.widgetWithText(FilledButton, l10n.signOut));
-    await pumpUntil(tester, find.text(l10n.signInTitle));
+    await pumpUntil(tester, find.text(l10n.guestTitle));
+    await tester.tap(find.text(l10n.navCart));
+    await pumpUntil(tester, find.text(l10n.cartEmptyTitle));
   });
 }
